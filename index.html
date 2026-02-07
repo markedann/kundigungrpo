@@ -1,0 +1,2483 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kündig. | Premium Legal Suite (Ultra)</title>
+    <meta name="description" content="Professioneller Kündigungsgenerator nach DIN 5008. Kostenlos, sicher, lokal.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        neutral: {
+                            850: '#1f1f1f',
+                            900: '#171717',
+                            950: '#0a0a0a',
+                        },
+                        // Dynamic Theme Colors
+                        brand: {
+                            emerald: '#10b981',
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                            gold: '#f59e0b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        signature: ['Great Vibes', 'cursive'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'stamp': 'stamp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-up': 'slideUp 0.5s ease-out forwards',
+                        'type-bounce': 'typeBounce 0.1s ease-in-out',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        stamp: {
+                            '0%': { opacity: 0, transform: 'scale(2) rotate(-10deg)' },
+                            '100%': { opacity: 0.8, transform: 'scale(1) rotate(-2deg)' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: 0 },
+                            '100%': { transform: 'translateY(0)', opacity: 1 }
+                        },
+                        typeBounce: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.02)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Confetti for Success Effects -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- QR Code Library for Mobile Handoff -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400;500;600;700;900&family=Playfair+Display:ital,wght@0,700;1,700&family=Great+Vibes&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --brand-color: #10b981; /* Default Emerald */
+        }
+
+        body {
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* Privacy Blur Effect */
+        body.privacy-active main, 
+        body.privacy-active header, 
+        body.privacy-active section:not(#privacy-overlay) {
+            filter: blur(15px) grayscale(100%);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Noise Texture */
+        .bg-noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        .dark .bg-noise {
+            opacity: 0.05;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .dark .glass-nav {
+            background: rgba(23, 23, 23, 0.85);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Improved Paper Texture for Document */
+        #letter::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='white' surfaceScale='1'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.15'/%3E%3C/svg%3E");
+            opacity: 0.4;
+            pointer-events: none;
+            mix-blend-mode: multiply;
+            z-index: 0;
+        }
+
+        .doc-shadow {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+        }
+        
+        .doc-shadow:hover {
+            box-shadow: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+            transform: translateY(-2px);
+        }
+
+        .input-underline {
+            transition: all 0.3s ease;
+            background-size: 0% 100%;
+            background-repeat: no-repeat;
+        }
+
+        .input-underline:focus {
+            border-color: var(--brand-color);
+            outline: none;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+        .dark .input-underline:focus {
+            border-color: white;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Focus Mode Effect */
+        body.focus-mode .group:not(:focus-within) {
+            opacity: 0.3;
+            transition: opacity 0.5s ease;
+            filter: blur(1px);
+        }
+        body.focus-mode .group:focus-within {
+            opacity: 1;
+            filter: none;
+        }
+
+        .input-error {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2;
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .dark .input-error {
+            background-color: #450a0a;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        /* Signature Canvas */
+        canvas {
+            touch-action: none;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>') 0 24, auto;
+        }
+        .dark canvas {
+             cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>') 0 24, auto;
+        }
+
+        /* Toast Notification */
+        #toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        /* Accordion */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .accordion-item.active .accordion-content {
+            max-height: 200px;
+        }
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Progress Bar */
+        .progress-bar-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-color), #3b82f6);
+            width: 0%;
+            transition: width 0.3s ease-out;
+        }
+
+        /* Checkbox Custom Style */
+        .checkbox-wrapper input:checked + div {
+            background-color: var(--brand-color);
+            border-color: var(--brand-color);
+        }
+        .checkbox-wrapper input:checked + div svg {
+            display: block;
+        }
+        .dark .checkbox-wrapper input:checked + div {
+            background-color: white;
+            border-color: white;
+        }
+        .dark .checkbox-wrapper input:checked + div svg path {
+            stroke: black;
+        }
+
+        /* Chip Styles */
+        .chip {
+            transition: all 0.2s ease;
+        }
+        .chip:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Recording Pulse */
+        .recording-pulse {
+            animation: pulse-red 1.5s infinite;
+        }
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* Ink Stamp Style */
+        .ink-stamp {
+            font-family: 'Courier New', Courier, monospace;
+            text-transform: uppercase;
+            border: 3px solid #b91c1c;
+            color: #b91c1c;
+            padding: 0.5rem 1rem;
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            font-weight: bold;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            opacity: 0.8;
+            mask-image: url("data:image/svg+xml;utf8,<svg width='100%' height='100%' xmlns='http://www.w3.org/2000/svg'><filter id='noise'><feTurbulence type='fractalNoise' baseFrequency='1.5' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23noise)' opacity='0.5'/></svg>");
+            border-radius: 4px;
+            mix-blend-mode: multiply;
+        }
+        
+        /* NEW: Watermark */
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 8rem;
+            font-weight: 900;
+            color: rgba(0,0,0,0.03);
+            pointer-events: none;
+            text-transform: uppercase;
+            white-space: nowrap;
+            z-index: 0;
+        }
+
+        /* Back To Top Button */
+        #back-to-top {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            transform: translateY(20px);
+        }
+        #back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            .print-area { padding: 0 !important; margin: 0 !important; border: none !important; box-shadow: none !important; width: 100% !important; }
+            @page { margin: 20mm 20mm 20mm 20mm; size: A4; }
+            body { background: white !important; color: black !important; }
+            .dark { color: black !important; background: white !important; }
+            #letter { color: black !important; background: white !important; border: none !important; }
+            .bg-noise { display: none !important; }
+            body.privacy-active main { filter: none !important; } /* Unblur on print */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #d4d4d4; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #404040; }
+        ::-webkit-scrollbar-thumb:hover { background: #a3a3a3; }
+        
+        /* Language Dropdown */
+        .lang-dropdown {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: all 0.2s ease;
+        }
+        .group:hover .lang-dropdown {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body class="selection:bg-black selection:text-white dark:selection:bg-white dark:selection:text-black bg-[#fafafa] dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 relative">
+
+    <!-- Privacy Shield Overlay -->
+    <div id="privacy-overlay" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center pointer-events-none opacity-0 transition-opacity duration-300">
+        <div class="bg-black/80 backdrop-blur-md px-8 py-6 rounded-2xl shadow-2xl text-center transform scale-95 transition-transform">
+            <i data-lucide="shield-alert" class="w-12 h-12 text-white mx-auto mb-4"></i>
+            <h2 class="text-2xl font-black text-white uppercase tracking-tighter mb-2" data-i18n="privacy_shield">Privacy Shield Active</h2>
+            <p class="text-neutral-400 text-xs mb-6 uppercase tracking-widest" data-i18n="click_to_unlock">Klicken Sie zum Entsperren</p>
+            <button onclick="togglePrivacyMode()" class="bg-white text-black px-6 py-2 rounded-full font-bold text-xs uppercase hover:scale-105 transition-transform pointer-events-auto" data-i18n="unlock">
+                Entsperren
+            </button>
+        </div>
+    </div>
+
+    <!-- Visual Noise Overlay -->
+    <div class="bg-noise"></div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar-container no-print">
+        <div id="progress-bar" class="progress-bar"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Back To Top Button -->
+    <button id="back-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-24 right-6 z-40 w-12 h-12 bg-white/80 dark:bg-neutral-800/80 backdrop-blur-md border border-neutral-200 dark:border-neutral-700 rounded-full shadow-xl flex items-center justify-center no-print hover:scale-110 hover:border-emerald-500 dark:hover:border-emerald-500 transition-all group">
+        <i data-lucide="arrow-up" class="w-5 h-5 text-black dark:text-white group-hover:text-emerald-500 transition-colors"></i>
+    </button>
+
+    <!-- Mobile FAB to scroll to preview -->
+    <button onclick="document.getElementById('preview-section').scrollIntoView({behavior:'smooth'})" class="md:hidden fixed bottom-6 right-6 z-40 w-14 h-14 bg-black dark:bg-white text-white dark:text-black rounded-full shadow-2xl flex items-center justify-center no-print hover:scale-110 transition-transform">
+        <i data-lucide="eye" class="w-6 h-6"></i>
+    </button>
+
+    <!-- Cookie Banner -->
+    <div id="cookie-banner" class="fixed bottom-0 left-0 w-full bg-white dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800 p-6 z-[60] no-print shadow-[0_-10px_40px_rgba(0,0,0,0.1)] transform translate-y-full transition-transform duration-500">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-neutral-100 dark:bg-neutral-800 rounded-full flex items-center justify-center shrink-0">
+                    <i data-lucide="cookie" class="w-5 h-5 text-neutral-600 dark:text-neutral-400"></i>
+                </div>
+                <p class="text-xs text-neutral-500 dark:text-neutral-400 max-w-2xl leading-relaxed" data-i18n="cookie_text">
+                    Wir nutzen technisch notwendige Cookies (Local Storage), um Ihre Eingaben zwischenzuspeichern. Keine Tracker. Keine Werbung.
+                </p>
+            </div>
+            <div class="flex gap-3 shrink-0">
+                <button onclick="acceptCookies()" class="px-6 py-2.5 bg-black dark:bg-white text-white dark:text-black text-[10px] font-black uppercase tracking-widest hover:opacity-80 transition-opacity" data-i18n="accept">
+                    Akzeptieren
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-500 py-6 no-print">
+        <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="window.scrollTo(0,0)">
+                <div class="w-10 h-10 bg-black dark:bg-white flex items-center justify-center rotate-3 group-hover:rotate-0 transition-transform duration-300 shadow-lg">
+                    <i data-lucide="file-text" class="text-white dark:text-black w-6 h-6"></i>
+                </div>
+                <div class="flex flex-col leading-none">
+                    <span class="font-black tracking-tighter text-2xl uppercase">Kündig.</span>
+                    <span class="text-[10px] uppercase tracking-widest font-bold text-neutral-400">Legal Suite</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-6 md:gap-8">
+                <!-- Theme Picker -->
+                <div class="hidden md:flex items-center gap-2 mr-2 bg-white/50 dark:bg-black/50 p-1 rounded-full backdrop-blur-sm border border-neutral-200 dark:border-neutral-800">
+                    <button onclick="setThemeColor('#10b981')" class="w-4 h-4 rounded-full bg-emerald-500 hover:scale-125 transition-transform" title="Emerald"></button>
+                    <button onclick="setThemeColor('#3b82f6')" class="w-4 h-4 rounded-full bg-blue-500 hover:scale-125 transition-transform" title="Royal Blue"></button>
+                    <button onclick="setThemeColor('#8b5cf6')" class="w-4 h-4 rounded-full bg-purple-500 hover:scale-125 transition-transform" title="Legal Purple"></button>
+                    <button onclick="setThemeColor('#f59e0b')" class="w-4 h-4 rounded-full bg-amber-500 hover:scale-125 transition-transform" title="Premium Gold"></button>
+                </div>
+
+                <!-- NEW: Language Switcher -->
+                <div class="relative group hidden md:block">
+                    <button class="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] hover:text-emerald-500 transition-colors">
+                        <i data-lucide="globe" class="w-4 h-4"></i> <span id="current-lang">DE</span>
+                    </button>
+                    <div class="absolute top-full right-0 pt-4 lang-dropdown">
+                        <div class="bg-white dark:bg-neutral-800 rounded-xl shadow-xl border border-neutral-200 dark:border-neutral-700 p-2 flex flex-col gap-1 w-32">
+                            <button onclick="setLanguage('de')" class="text-left px-3 py-2 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded transition-colors flex items-center gap-2">🇩🇪 Deutsch</button>
+                            <button onclick="setLanguage('en')" class="text-left px-3 py-2 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded transition-colors flex items-center gap-2">🇺🇸 English</button>
+                            <button onclick="setLanguage('ua')" class="text-left px-3 py-2 text-xs hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded transition-colors flex items-center gap-2">🇺🇦 Українська</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button onclick="toggleSound()" id="sound-btn" class="hidden md:flex text-[10px] font-black uppercase tracking-[0.2em] hover:text-emerald-500 transition-colors" title="Audio Feedback">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Privacy Toggle -->
+                <button onclick="togglePrivacyMode()" class="hidden md:flex text-[10px] font-black uppercase tracking-[0.2em] hover:text-red-500 transition-colors" title="Privacy Shield">
+                    <i data-lucide="eye-off" class="w-4 h-4"></i>
+                </button>
+
+                <!-- History/Archive Button -->
+                <button onclick="openModal('historyModal'); loadHistoryList()" class="hidden md:flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] hover:text-emerald-500 transition-colors" data-i18n="archive">
+                    <i data-lucide="archive" class="w-3 h-3"></i> Archiv
+                </button>
+
+                <a href="#generator" class="hidden md:block text-[10px] font-black uppercase tracking-[0.2em] hover:text-neutral-500 transition-colors" data-i18n="nav_generator">Generator</a>
+                
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-full hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+                    <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+                    <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+                </button>
+
+                <button onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})" class="bg-black dark:bg-white text-white dark:text-black px-6 md:px-8 py-3 text-[10px] font-black uppercase tracking-widest rounded-full hover:opacity-90 transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5 transform" data-i18n="start_btn">
+                    Starten
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative pt-40 pb-20 no-print overflow-hidden">
+        <div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-neutral-200/50 dark:from-neutral-800/30 to-transparent -z-10"></div>
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+            <div class="relative z-10 animate__animated animate__fadeInLeft">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-white dark:bg-neutral-900 border border-neutral-100 dark:border-neutral-800 rounded-full mb-8 shadow-sm">
+                    <i data-lucide="shield-check" class="text-emerald-500 w-4 h-4"></i>
+                    <span class="text-[9px] font-black uppercase tracking-[0.2em] text-neutral-500" data-i18n="hero_badge">Auto-Save & Secure</span>
+                </div>
+                <h1 class="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9] mb-8">
+                    <span data-i18n="hero_title_1">FREIHEIT</span> <br/> <span class="text-neutral-300 dark:text-neutral-700" data-i18n="hero_title_2">DURCH</span> <span data-i18n="hero_title_3">PRÄZISION.</span>
+                </h1>
+                <p class="text-lg text-neutral-500 dark:text-neutral-400 font-light max-w-md mb-10 leading-relaxed" data-i18n="hero_subtitle">
+                    Beenden Sie Verträge mit der Souveränität eines Experten. Mit digitaler Unterschrift und automatischer Speicherung.
+                </p>
+                <div class="flex gap-4">
+                    <button onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})" class="px-10 py-5 bg-black dark:bg-white text-white dark:text-black font-black text-xs uppercase tracking-widest shadow-2xl hover:translate-y-[-2px] transition-all flex items-center gap-2">
+                        <span data-i18n="create_now">Jetzt Erstellen</span> <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                    </button>
+                    <!-- Archive Access on Mobile -->
+                    <button onclick="openModal('historyModal'); loadHistoryList()" class="md:hidden px-10 py-5 border border-neutral-200 dark:border-neutral-800 font-black text-xs uppercase tracking-widest hover:bg-neutral-50 dark:hover:bg-neutral-900 transition-all" data-i18n="archive">
+                        Archiv
+                    </button>
+                </div>
+            </div>
+            <div class="relative animate__animated animate__fadeInRight animate__delay-1s">
+                <div class="absolute -top-20 -right-20 w-96 h-96 bg-neutral-200 dark:bg-neutral-800 rounded-full blur-3xl opacity-40"></div>
+                <!-- Updated Image: More Architectural and Premium -->
+                <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1200" 
+                     alt="Architecture" 
+                     class="w-full h-[600px] object-cover rounded-2xl shadow-2xl grayscale hover:grayscale-0 transition-all duration-1000 dark:opacity-80 animate-float">
+            </div>
+        </div>
+    </header>
+
+    <!-- Visual Divider -->
+    <section class="py-20 no-print overflow-hidden select-none opacity-5 dark:opacity-10">
+        <div class="flex whitespace-nowrap gap-20">
+            <h2 class="text-[12vw] font-black uppercase tracking-tighter">Legal • Privacy • Security • Freedom •</h2>
+            <h2 class="text-[12vw] font-black uppercase tracking-tighter">Legal • Privacy • Security • Freedom •</h2>
+        </div>
+    </section>
+
+    <!-- Generator Section -->
+    <main id="generator" class="max-w-7xl mx-auto px-6 py-20">
+        <div class="grid lg:grid-cols-12 gap-20">
+            
+            <!-- Form Side -->
+            <div class="lg:col-span-5 space-y-12 no-print">
+                <div class="flex justify-between items-end reveal">
+                    <div class="space-y-4">
+                        <h2 class="text-4xl font-black tracking-tighter uppercase italic" data-i18n="input_title">Eingabe</h2>
+                        <div class="flex items-center gap-3">
+                             <p class="text-sm text-neutral-400 font-medium" data-i18n="data_local">Ihre Daten werden lokal gespeichert.</p>
+                             <!-- Focus Mode Toggle -->
+                             <button onclick="toggleFocusMode()" class="text-[9px] font-bold text-blue-500 uppercase tracking-widest hover:text-blue-600 transition-colors flex items-center gap-1" title="Fokus Modus">
+                                <i data-lucide="eye-off" class="w-3 h-3"></i> <span data-i18n="focus_mode">Fokus</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <!-- Save to History Button -->
+                        <button onclick="saveToHistory()" class="text-[10px] font-bold text-emerald-500 uppercase tracking-widest hover:text-emerald-600 transition-colors flex items-center gap-1">
+                            <i data-lucide="save" class="w-3 h-3"></i> <span data-i18n="btn_save">Speichern</span>
+                        </button>
+                        <button onclick="clearData()" class="text-[10px] font-bold text-red-400 uppercase tracking-widest hover:text-red-600 transition-colors flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i> <span data-i18n="btn_reset">Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section 1 -->
+                <div class="space-y-8 group reveal" id="group-sender">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 bg-black dark:bg-white text-white dark:text-black text-xs font-black flex items-center justify-center shadow-lg">01</span>
+                        <h3 class="text-xs font-black uppercase tracking-widest transition-colors" data-i18n="section_sender">Absender (Pflichtfeld)</h3>
+                    </div>
+                    <div class="grid gap-6">
+                        <div class="relative">
+                            <input type="text" id="senderName" required oninput="validateField(this); updatePreview()" placeholder="Vollständiger Name" class="w-full bg-transparent border-b border-neutral-200 dark:border-neutral-800 py-3 input-underline placeholder:text-neutral-300 font-medium dark:text-white focus:placeholder-transparent transition-all pr-8" data-placeholder-i18n="ph_fullname">
+                            <!-- Voice Input Button -->
+                            <button onclick="startDictation('senderName')" class="absolute right-0 top-3 text-neutral-400 hover:text-red-500 transition-colors" title="Sprechen">
+                                <i data-lucide="mic" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="relative">
+                                <input type="text" id="senderAddress" required oninput="validateField(this); updatePreview()" placeholder="Straße, Nr." class="w-full bg-transparent border-b border-neutral-200 dark:border-neutral-800 py-3 input-underline placeholder:text-neutral-300 dark:text-white pr-8" data-placeholder-i18n="ph_street">
+                                <button onclick="startDictation('senderAddress')" class="absolute right-0 top-3 text-neutral-400 hover:text-red-500 transition-colors" title="Sprechen"><i data-lucide="mic" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="relative">
+                                <input type="text" id="senderCity" required oninput="validateField(this); updatePreview()" placeholder="PLZ, Ort" class="w-full bg-transparent border-b border-neutral-200 dark:border-neutral-800 py-3 input-underline placeholder:text-neutral-300 dark:text-white pr-8" data-placeholder-i18n="ph_city">
+                                <button onclick="startDictation('senderCity')" class="absolute right-0 top-3 text-neutral-400 hover:text-red-500 transition-colors" title="Sprechen"><i data-lucide="mic" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2 -->
+                <div class="space-y-8 group reveal" id="group-recipient">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 bg-black dark:bg-white text-white dark:text-black text-xs font-black flex items-center justify-center shadow-lg">02</span>
+                            <h3 class="text-xs font-black uppercase tracking-widest" data-i18n="section_recipient">Empfänger (Pflichtfeld)</h3>
+                        </div>
+                        
+                        <!-- Provider Quick Select -->
+                        <div class="relative group/provider">
+                             <select id="quickProvider" onchange="applyProviderPreset()" class="appearance-none bg-neutral-100 dark:bg-neutral-800 text-[10px] font-bold uppercase tracking-wider py-1 pl-3 pr-8 rounded cursor-pointer hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors focus:outline-none dark:text-white">
+                                <option value="" data-i18n="select_provider">★ Anbieter wählen...</option>
+                                <option value="telekom">Telekom</option>
+                                <option value="vodafone">Vodafone</option>
+                                <option value="o2">O2 (Telefónica)</option>
+                                <option value="mcfit">McFit (RSG)</option>
+                                <option value="sky">Sky Deutschland</option>
+                                <option value="netflix">Netflix</option>
+                                <option value="dazn">DAZN</option>
+                                <option value="vattenfall">Vattenfall (Strom)</option>
+                                <option value="eon">E.ON Energie</option>
+                                <option value="adac">ADAC</option>
+                                <option value="db">Deutsche Bahn Abo</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700 dark:text-gray-300">
+                                <svg class="fill-current h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid gap-6">
+                        <div class="relative">
+                            <input type="text" id="recipientName" required oninput="validateField(this); updatePreview()" placeholder="Unternehmen / Vertragspartner" class="w-full bg-transparent border-b border-neutral-200 dark:border-neutral-800 py-3 input-underline placeholder:text-neutral-300 font-medium dark:text-white transition-all duration-300 pr-8" data-placeholder-i18n="ph_company">
+                             <button onclick="startDictation('recipientName')" class="absolute right-0 top-3 text-neutral-400 hover:text-red-500 transition-colors" title="Sprechen"><i data-lucide="mic" class="w-4 h-4"></i></button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" id="recipientAddress" required oninput="validateField(this); updatePreview()" placeholder="Adresse" class="w-full bg-transparent border-b border-neutral-200 dark:border-neutral-800 py-3 input-underline placeholder:text-neutral-300 dark:text-white transition-all duration-300" data-placeholder-i18n="ph_street">
+                            <input type="text" id="recipientCity" required oninput="validateField(this); updatePreview()" placeholder="PLZ, Ort" class="w-full bg-transparent border-b border-neutral-200 dark:border-neutral-800 py-3 input-underline placeholder:text-neutral-300 dark:text-white transition-all duration-300" data-placeholder-i18n="ph_city">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 3 -->
+                <div class="space-y-8 group reveal">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 bg-black dark:bg-white text-white dark:text-black text-xs font-black flex items-center justify-center shadow-lg">03</span>
+                        <h3 class="text-xs font-black uppercase tracking-widest" data-i18n="section_details">Vertragsdetails</h3>
+                    </div>
+                    
+                    <!-- AI Tone Switcher -->
+                    <div class="bg-neutral-100 dark:bg-neutral-800 p-1 rounded-lg flex gap-1">
+                        <button onclick="setTone('standard')" id="tone-btn-standard" class="flex-1 py-2 rounded-md text-[9px] font-bold uppercase transition-all bg-white dark:bg-neutral-700 shadow-sm" data-i18n="tone_standard">Standard</button>
+                        <button onclick="setTone('polite')" id="tone-btn-polite" class="flex-1 py-2 rounded-md text-[9px] font-bold uppercase transition-all text-neutral-500 hover:bg-white/50 dark:hover:bg-neutral-700/50" data-i18n="tone_polite">Freundlich</button>
+                        <button onclick="setTone('firm')" id="tone-btn-firm" class="flex-1 py-2 rounded-md text-[9px] font-bold uppercase transition-all text-neutral-500 hover:bg-white/50 dark:hover:bg-neutral-700/50" data-i18n="tone_firm">Bestimmt</button>
+                    </div>
+
+                    <div class="grid gap-6">
+                        <select id="contractType" onchange="updatePreview(); updateSmartTips()" class="w-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-4 text-[10px] font-black uppercase tracking-widest focus:border-black dark:focus:border-white outline-none transition-all cursor-pointer hover:border-neutral-400 dark:text-white">
+                            <option value="general" data-i18n="type_general">Allgemeine Kündigung</option>
+                            <option value="mobile" data-i18n="type_mobile">Mobilfunk / Internet</option>
+                            <option value="streaming" data-i18n="type_streaming">Streaming (Netflix/Spotify)</option>
+                            <option value="energy" data-i18n="type_energy">Strom / Gas</option>
+                            <option value="rent" data-i18n="type_rent">Mietvertrag</option>
+                            <option value="insurance" data-i18n="type_insurance">Versicherung</option>
+                            <option value="fitness" data-i18n="type_fitness">Fitnessstudio</option>
+                            <option value="work" data-i18n="type_work">Arbeitsverhältnis</option>
+                        </select>
+                        <input type="text" id="customerId" oninput="updatePreview()" placeholder="Vertrags- oder Kundennummer (Optional)" class="w-full bg-transparent border-b border-neutral-200 dark:border-neutral-800 py-3 input-underline placeholder:text-neutral-300 dark:text-white" data-placeholder-i18n="ph_contract_id">
+                        
+                         <!-- Reason Field -->
+                        <div class="relative group/reasons">
+                             <input type="text" id="terminationReason" oninput="updatePreview()" placeholder="Grund der Kündigung (Optional)" class="w-full bg-transparent border-b border-neutral-200 dark:border-neutral-800 py-3 input-underline placeholder:text-neutral-300 dark:text-white" data-placeholder-i18n="ph_reason">
+                             
+                             <!-- Smart Chips -->
+                             <div class="flex flex-wrap gap-2 mt-3" id="reasonChips">
+                                 <button onclick="setReason('Umzug ins Ausland')" class="chip px-3 py-1 bg-neutral-100 dark:bg-neutral-800 text-[9px] font-bold uppercase tracking-wide rounded-full text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-i18n="chip_move">Umzug</button>
+                                 <button onclick="setReason('Preiserhöhung (Sonderkündigung)')" class="chip px-3 py-1 bg-neutral-100 dark:bg-neutral-800 text-[9px] font-bold uppercase tracking-wide rounded-full text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-i18n="chip_price">Preiserhöhung</button>
+                                 <button onclick="setReason('Sterbefall')" class="chip px-3 py-1 bg-neutral-100 dark:bg-neutral-800 text-[9px] font-bold uppercase tracking-wide rounded-full text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-i18n="chip_death">Sterbefall</button>
+                                 <button onclick="setReason('Privatinsolvenz')" class="chip px-3 py-1 bg-neutral-100 dark:bg-neutral-800 text-[9px] font-bold uppercase tracking-wide rounded-full text-neutral-500 hover:bg-neutral-200 dark:hover:bg-neutral-700" data-i18n="chip_insolvency">Insolvenz</button>
+                             </div>
+                        </div>
+
+                        <!-- Einschreiben Option -->
+                        <div class="flex items-center gap-3 py-2 cursor-pointer hover:opacity-80 transition-opacity" onclick="document.getElementById('isRegisteredMail').click()">
+                            <label class="checkbox-wrapper relative cursor-pointer">
+                                <input type="checkbox" id="isRegisteredMail" onchange="updatePreview()" class="sr-only">
+                                <div class="w-5 h-5 border border-neutral-300 dark:border-neutral-600 rounded flex items-center justify-center transition-colors">
+                                    <svg class="w-3 h-3 text-white hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                            </label>
+                            <span class="text-[10px] font-bold uppercase tracking-wide text-neutral-600 dark:text-neutral-300" data-i18n="registered_mail">Als Einschreiben markieren</span>
+                        </div>
+
+                        <div class="flex flex-col gap-2 pt-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-[9px] font-black uppercase text-neutral-400" data-i18n="termination_date_label">Kündigung zum (Datum)</label>
+                                <!-- Date Helpers & Calculator Toggle -->
+                                <div class="flex gap-2 items-center">
+                                    <button onclick="toggleCalculator()" class="flex items-center gap-1 text-[8px] font-black text-emerald-500 uppercase hover:text-emerald-600 mr-2">
+                                        <i data-lucide="calculator" class="w-3 h-3"></i> <span data-i18n="calc_btn">Frist-Rechner</span>
+                                    </button>
+                                    <button onclick="setDateHelper(1)" class="text-[8px] font-bold uppercase bg-neutral-100 dark:bg-neutral-800 px-2 py-1 rounded hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors dark:text-white">+1 M</button>
+                                    <button onclick="setDateHelper(3)" class="text-[8px] font-bold uppercase bg-neutral-100 dark:bg-neutral-800 px-2 py-1 rounded hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors dark:text-white">+3 M</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Calculator (Hidden by default) -->
+                            <div id="calculator-panel" class="hidden mb-4 p-4 bg-neutral-50 dark:bg-neutral-900 rounded-lg border border-emerald-500/30">
+                                <div class="grid grid-cols-2 gap-3 mb-3">
+                                    <div>
+                                        <label class="text-[8px] uppercase font-bold block mb-1" data-i18n="calc_start">Vertragsbeginn</label>
+                                        <input type="date" id="calc-start" class="w-full bg-white dark:bg-black p-1 text-xs border rounded">
+                                    </div>
+                                    <div>
+                                        <label class="text-[8px] uppercase font-bold block mb-1" data-i18n="calc_duration">Laufzeit (Monate)</label>
+                                        <select id="calc-duration" class="w-full bg-white dark:bg-black p-1 text-xs border rounded">
+                                            <option value="12">12 Monate</option>
+                                            <option value="24">24 Monate</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button onclick="calculateDate()" class="w-full bg-emerald-500 text-white py-1 rounded text-[10px] font-black uppercase" data-i18n="calc_apply">Berechnen & Übernehmen</button>
+                            </div>
+
+                            <input type="date" id="terminationDate" oninput="updatePreview()" class="w-full bg-transparent border-b border-neutral-200 dark:border-neutral-800 py-3 input-underline text-sm font-medium dark:text-white dark:[color-scheme:dark]">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 4: Signature -->
+                <div class="space-y-8 group reveal">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 bg-black dark:bg-white text-white dark:text-black text-xs font-black flex items-center justify-center shadow-lg">04</span>
+                            <h3 class="text-xs font-black uppercase tracking-widest" data-i18n="section_signature">Digitale Unterschrift</h3>
+                        </div>
+                        <div class="flex gap-3">
+                             <!-- Toggle Signature Mode -->
+                            <button onclick="toggleSignatureMode()" class="text-[9px] font-bold text-blue-500 uppercase hover:text-blue-600 flex items-center gap-1">
+                                <i data-lucide="keyboard" class="w-3 h-3"></i> <span id="sig-mode-text" data-i18n="sig_type">Tippen</span>
+                            </button>
+                            <button onclick="clearSignature()" class="text-[9px] font-bold text-neutral-400 uppercase hover:text-black dark:hover:text-white" data-i18n="sig_clear">Löschen</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Drawing Pad -->
+                    <div id="draw-container" class="border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 rounded-lg overflow-hidden relative group hover:border-black dark:hover:border-white transition-colors shadow-inner">
+                        <canvas id="signaturePad" width="500" height="150" class="w-full h-32"></canvas>
+                        <div id="sig-placeholder" class="absolute inset-0 flex items-center justify-center pointer-events-none text-neutral-200 dark:text-neutral-600 text-xs font-black uppercase tracking-widest" data-i18n="sig_placeholder_draw">
+                            Hier unterschreiben
+                        </div>
+                    </div>
+
+                    <!-- Typing Pad (Hidden by default) -->
+                    <div id="type-container" class="hidden border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 rounded-lg overflow-hidden relative group hover:border-black dark:hover:border-white transition-colors shadow-inner p-4">
+                        <input type="text" id="typedSignature" oninput="updateTypedSignature()" placeholder="Namen hier tippen..." class="w-full text-center text-4xl font-signature bg-transparent outline-none text-black dark:text-white placeholder:font-sans placeholder:text-sm placeholder:text-neutral-300">
+                        <p class="text-[9px] text-center text-neutral-400 mt-2 uppercase tracking-widest" data-i18n="electronic_sig">Elektronische Signatur</p>
+                    </div>
+
+                    <p class="text-[10px] text-neutral-400 leading-tight" data-i18n="sig_hint">Zeichnen Sie Ihre Unterschrift oder tippen Sie Ihren Namen. Sie wird automatisch eingefügt.</p>
+                </div>
+            </div>
+
+            <!-- Document Preview Side -->
+            <div class="lg:col-span-7" id="preview-section">
+                <div class="sticky top-32">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4 no-print">
+                        <div class="flex items-center gap-2">
+                            <!-- Verification Badge (will turn solid when complete) -->
+                            <div id="status-badge" class="w-2 h-2 bg-neutral-300 rounded-full transition-colors duration-500"></div>
+                            <span class="text-[9px] font-black uppercase tracking-widest text-neutral-500 dark:text-neutral-400" data-i18n="preview_badge">Live Vorschau (DIN 5008)</span>
+                        </div>
+                        <div class="flex gap-2 flex-wrap">
+                            <!-- NEW: Watermark Toggle -->
+                            <button onclick="toggleWatermark()" class="flex items-center gap-2 px-4 py-3 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white transition-all text-[10px] font-black uppercase tracking-widest hover:shadow-lg dark:text-white rounded group" title="Wasserzeichen ändern">
+                                <i data-lucide="stamp" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <!-- Calendar Button -->
+                             <button onclick="downloadICS()" class="flex items-center gap-2 px-4 py-3 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white transition-all text-[10px] font-black uppercase tracking-widest hover:shadow-lg dark:text-white rounded group" title="Kalendereintrag speichern">
+                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5 group-hover:scale-110 transition-transform"></i>
+                            </button>
+                            <!-- QR Mobile Handover -->
+                             <button onclick="openQRModal()" class="hidden md:flex items-center gap-2 px-4 py-3 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white transition-all text-[10px] font-black uppercase tracking-widest hover:shadow-lg dark:text-white rounded group" title="Auf Handy senden">
+                                <i data-lucide="smartphone" class="w-3.5 h-3.5 group-hover:scale-110 transition-transform"></i>
+                            </button>
+                             <button onclick="sendMail()" class="flex items-center gap-2 px-4 py-3 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white transition-all text-[10px] font-black uppercase tracking-widest hover:shadow-lg dark:text-white rounded group" title="Per Email senden">
+                                <i data-lucide="mail" class="w-3.5 h-3.5 group-hover:scale-110 transition-transform"></i>
+                            </button>
+                            <button onclick="copyToClipboard()" id="copyBtn" class="flex items-center gap-2 px-4 py-3 border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-black dark:hover:border-white transition-all text-[10px] font-black uppercase tracking-widest hover:shadow-lg dark:text-white rounded">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> <span data-i18n="btn_copy">Kopieren</span>
+                            </button>
+                            <button onclick="validateAndPrint()" class="flex items-center gap-2 px-6 py-3 bg-black dark:bg-white text-white dark:text-black hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all text-[10px] font-black uppercase tracking-widest shadow-xl hover:shadow-2xl rounded active:scale-95">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i> <span data-i18n="btn_print">Drucken / PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Document Paper -->
+                    <div class="bg-white doc-shadow p-[20mm] aspect-[1/1.41] w-full text-black font-serif text-[11pt] leading-[1.6] print-area relative transition-transform duration-300 group/paper" id="letter">
+                        
+                        <!-- NEW: Smart Legal Tip Widget (Floating) -->
+                        <div id="smart-tip" class="absolute -right-60 top-20 w-52 bg-neutral-900 text-white p-4 rounded-lg shadow-xl hidden lg:block opacity-0 transition-opacity duration-500 no-print">
+                            <div class="flex items-start gap-3">
+                                <i data-lucide="lightbulb" class="w-4 h-4 text-yellow-400 mt-1"></i>
+                                <div>
+                                    <h5 class="text-[9px] font-black uppercase tracking-widest text-neutral-400 mb-1">Smart Tip</h5>
+                                    <p class="text-[10px] leading-relaxed" id="smart-tip-text">Wählen Sie einen Vertragstyp für spezifische Rechtstipps.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NEW: Watermark -->
+                        <div id="watermark" class="watermark hidden">ENTWURF</div>
+
+                        <!-- Digital Stamp -->
+                        <div id="p-stamp" class="hidden ink-stamp animate-stamp select-none pointer-events-none">EINSCHREIBEN</div>
+
+                        <!-- Sender -->
+                        <div class="text-[7pt] font-sans text-neutral-400 mb-10 border-b border-neutral-50 pb-2 flex justify-between">
+                            <span id="p-sender-header" class="break-words max-w-[70%]">Vorname Nachname, Straße Nr, PLZ Ort</span>
+                            <span class="font-bold opacity-30 tracking-widest" data-i18n="doc_header">RECHTSGÜLTIGER ENTWURF</span>
+                        </div>
+
+                        <!-- Einschreiben Header -->
+                        <div id="p-einschreiben-header" class="hidden text-[10px] font-sans font-bold underline mb-2">Einschreiben / Einwurf</div>
+
+                        <!-- Recipient -->
+                        <div class="mb-16 space-y-1 max-w-[85mm] break-words">
+                            <div class="font-bold text-lg leading-tight" id="p-recipient-name">Empfänger Name</div>
+                            <div class="text-neutral-600 font-sans text-sm" id="p-recipient-address">Empfänger Straße 1</div>
+                            <div class="text-neutral-600 font-sans text-sm" id="p-recipient-city">00000 Stadt</div>
+                        </div>
+
+                        <!-- Date -->
+                        <div class="text-right mb-12 font-sans text-xs font-medium text-neutral-500" id="p-date-place">
+                            Ort, den 01. Januar 2024
+                        </div>
+
+                        <!-- Subject -->
+                        <div class="font-bold text-lg mb-8 border-l-4 border-black pl-6 py-1" id="p-subject">
+                            Kündigung des Vertragsverhältnisses
+                        </div>
+
+                        <!-- Content -->
+                        <div class="space-y-6 text-justify">
+                            <p id="p-salutation">Sehr geehrte Damen und Herren,</p>
+                            
+                            <!-- Dynamic Main Text -->
+                            <div id="p-main-text">
+                                hiermit kündige ich den mit Ihnen bestehenden Vertrag fristgerecht zum nächstmöglichen Zeitpunkt. Hilfsweise kündige ich zum nächstmöglichen Termin.
+                            </div>
+                            
+                            <!-- Reason Block -->
+                            <div id="p-reason-block" class="hidden">
+                                <p class="font-bold" data-i18n="doc_reason_label">Begründung:</p>
+                                <p id="p-reason-text" class="italic"></p>
+                            </div>
+
+                            <div id="p-options" class="space-y-4">
+                                <p>Sofern eine Einzugsermächtigung erteilt wurde, widerrufe ich diese hiermit zum Vertragsende. Ich bitte Sie, ab diesem Zeitpunkt keine weiteren Abbuchungen von meinem Konto vorzunehmen.</p>
+                                <p id="p-closing-request">Bitte bestätigen Sie mir den Erhalt dieser Kündigung sowie das Beendigungsdatum schriftlich innerhalb von 14 Tagen.</p>
+                            </div>
+                            <p class="pt-8" id="p-closing">Mit freundlichen Grüßen</p>
+                        </div>
+
+                        <!-- Signature -->
+                        <div class="mt-12">
+                            <div class="w-48 h-16 border-b border-dashed border-neutral-300 mb-2 flex items-end relative overflow-visible">
+                                <!-- Signature Image (Drawn) -->
+                                <img id="p-signature-img" src="" class="absolute bottom-0 left-0 max-h-16 max-w-full opacity-0 transition-opacity duration-300 filter multiply mix-blend-multiply" alt="Unterschrift">
+                                <!-- Signature Text (Typed) -->
+                                <div id="p-signature-typed" class="absolute bottom-1 left-0 w-full text-center font-signature text-2xl hidden transform -rotate-2"></div>
+                                
+                                <span class="text-[7px] font-sans text-neutral-300 pb-1 w-full text-center" id="sig-text-placeholder" data-i18n="doc_sig_optional">Unterschrift (Optional)</span>
+                            </div>
+                            <div class="font-bold text-lg" id="p-signature-name">Ihr Name</div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="absolute bottom-10 left-[20mm] right-[20mm] pt-4 border-t border-neutral-100 text-[6pt] text-neutral-300 font-sans flex justify-between uppercase tracking-widest items-center">
+                            <span>Kündig. Legal Generator v9.0 (Ultra)</span>
+                            
+                            <!-- NEW: Live Blockchain Hash -->
+                            <div class="flex items-center gap-2 opacity-50 font-mono text-[5px]">
+                                <i data-lucide="shield-check" class="w-2 h-2"></i>
+                                <span id="doc-hash">HASH: CALCULATING...</span>
+                            </div>
+                            
+                            <span id="doc-id">Digitale ID: #KNDG-2026</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Visual Timeline Graph -->
+                    <div id="timeline-graph" class="mt-8 bg-white dark:bg-neutral-900 p-6 rounded-lg shadow-lg no-print reveal">
+                        <h4 class="text-[10px] font-black uppercase tracking-widest mb-4" data-i18n="timeline_title">Zeitstrahl & Frist</h4>
+                        <div class="relative pt-6 pb-2">
+                             <div class="h-1 w-full bg-neutral-100 dark:bg-neutral-800 rounded-full"></div>
+                             <div class="absolute top-6 left-0 h-1 bg-emerald-500 rounded-full" style="width: 50%"></div>
+                             
+                             <div class="absolute top-4 left-0 -translate-x-1/2 flex flex-col items-center">
+                                 <div class="w-3 h-3 rounded-full bg-black dark:bg-white"></div>
+                                 <span class="text-[8px] uppercase font-bold mt-2" data-i18n="timeline_today">Heute</span>
+                             </div>
+                             
+                             <div class="absolute top-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
+                                 <div class="w-4 h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-black shadow-lg"></div>
+                                 <span class="text-[8px] uppercase font-bold mt-2 text-emerald-500" data-i18n="timeline_sent">Versand</span>
+                             </div>
+                             
+                             <div class="absolute top-4 right-0 translate-x-1/2 flex flex-col items-center">
+                                 <div class="w-3 h-3 rounded-full bg-neutral-300 dark:bg-neutral-700"></div>
+                                 <span class="text-[8px] uppercase font-bold mt-2 text-neutral-400" data-i18n="timeline_end">Vertragsende</span>
+                             </div>
+                        </div>
+                        <p class="text-xs text-center text-neutral-400 mt-4" data-i18n="timeline_hint">Simulierte Darstellung basierend auf Standardfristen.</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 bg-neutral-50 dark:bg-neutral-900 border-t border-neutral-100 dark:border-neutral-800 no-print">
+        <div class="max-w-3xl mx-auto px-6 reveal">
+            <div class="text-center mb-16">
+                <h2 class="text-[10px] font-black uppercase tracking-[0.3em] text-neutral-400 mb-4" data-i18n="faq_supertitle">Häufig gestellte Fragen</h2>
+                <h3 class="text-3xl font-black" data-i18n="faq_title">Wissenswertes zur Kündigung</h3>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="accordion-item bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg overflow-hidden cursor-pointer hover:border-black dark:hover:border-white transition-colors" onclick="toggleAccordion(this)">
+                    <div class="p-6 flex justify-between items-center">
+                        <h4 class="font-bold text-sm" data-i18n="faq_1_q">Ist diese Kündigung rechtsgültig?</h4>
+                        <i data-lucide="chevron-down" class="accordion-icon w-4 h-4 transition-transform duration-300"></i>
+                    </div>
+                    <div class="accordion-content bg-neutral-50 dark:bg-neutral-900 px-6">
+                        <p class="pb-6 text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed" data-i18n="faq_1_a">Ja. Für die meisten Verträge (Mobilfunk, Fitnessstudio, Abos) reicht die Textform gemäß § 126b BGB aus. Das bedeutet, eine Unterschrift ist nicht zwingend erforderlich, aber empfehlenswert. Für Arbeitsverhältnisse und Mietverträge ist die Schriftform mit eigenhändiger Unterschrift zwingend.</p>
+                    </div>
+                </div>
+                <div class="accordion-item bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg overflow-hidden cursor-pointer hover:border-black dark:hover:border-white transition-colors" onclick="toggleAccordion(this)">
+                    <div class="p-6 flex justify-between items-center">
+                        <h4 class="font-bold text-sm" data-i18n="faq_2_q">Was bedeutet "hilfsweise zum nächstmöglichen Termin"?</h4>
+                        <i data-lucide="chevron-down" class="accordion-icon w-4 h-4 transition-transform duration-300"></i>
+                    </div>
+                    <div class="accordion-content bg-neutral-50 dark:bg-neutral-900 px-6">
+                        <p class="pb-6 text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed" data-i18n="faq_2_a">Diese juristische Formulierung schützt Sie, falls Sie sich beim Kündigungsdatum verrechnet haben. Statt dass die Kündigung ungültig wird, greift sie automatisch zum nächstmöglichen legalen Datum.</p>
+                    </div>
+                </div>
+                 <div class="accordion-item bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 rounded-lg overflow-hidden cursor-pointer hover:border-black dark:hover:border-white transition-colors" onclick="toggleAccordion(this)">
+                    <div class="p-6 flex justify-between items-center">
+                        <h4 class="font-bold text-sm" data-i18n="faq_3_q">Werden meine Daten gespeichert?</h4>
+                        <i data-lucide="chevron-down" class="accordion-icon w-4 h-4 transition-transform duration-300"></i>
+                    </div>
+                    <div class="accordion-content bg-neutral-50 dark:bg-neutral-900 px-6">
+                        <p class="pb-6 text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed" data-i18n="faq_3_a">Nein. Wir speichern keine Daten auf unseren Servern. Wir nutzen lediglich den lokalen Speicher Ihres Browsers (Local Storage), damit Ihre Eingaben bei einem versehentlichen Neuladen nicht verloren gehen. Sobald Sie den "Reset"-Knopf drücken, ist alles gelöscht.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Info Section -->
+    <section class="py-32 bg-white dark:bg-neutral-950 no-print">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-3 gap-12 reveal">
+                <div class="space-y-6">
+                    <div class="w-12 h-12 bg-neutral-100 dark:bg-neutral-900 flex items-center justify-center rounded-lg">
+                        <i data-lucide="scale" class="w-6 h-6 dark:text-white"></i>
+                    </div>
+                    <h4 class="text-xs font-black uppercase tracking-widest" data-i18n="info_1_title">Rechtssicherheit</h4>
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400 font-light leading-relaxed" data-i18n="info_1_text">
+                        Unsere Vorlagen basieren auf aktuellen BGB-Richtlinien. Wir nutzen Formulierungen, die sich in der deutschen Rechtsprechung als robust erwiesen haben.
+                    </p>
+                </div>
+                <div class="space-y-6 md:translate-y-12">
+                    <div class="w-12 h-12 bg-neutral-100 dark:bg-neutral-900 flex items-center justify-center rounded-lg">
+                        <i data-lucide="lock" class="w-6 h-6 dark:text-white"></i>
+                    </div>
+                    <h4 class="text-xs font-black uppercase tracking-widest" data-i18n="info_2_title">Datenhoheit</h4>
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400 font-light leading-relaxed" data-i18n="info_2_text">
+                        Kein Server, keine Datenbank, kein Tracking. Alle Eingaben werden live in Ihrem Browser verarbeitet und beim Schließen des Fensters gelöscht.
+                    </p>
+                </div>
+                <div class="space-y-6">
+                    <div class="w-12 h-12 bg-neutral-100 dark:bg-neutral-900 flex items-center justify-center rounded-lg">
+                        <i data-lucide="zap" class="w-6 h-6 dark:text-white"></i>
+                    </div>
+                    <h4 class="text-xs font-black uppercase tracking-widest" data-i18n="info_3_title">Schnelligkeit</h4>
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400 font-light leading-relaxed" data-i18n="info_3_text">
+                        Vom Gedanken zur Kündigung in weniger als 60 Sekunden. Optimiert für den Druck und PDF-Export ohne Wasserzeichen.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black dark:bg-neutral-900 text-white py-24 no-print overflow-hidden relative">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-20 relative z-10">
+            <div>
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="w-8 h-8 bg-white flex items-center justify-center shadow-lg">
+                        <i data-lucide="file-text" class="text-black w-5 h-5"></i>
+                    </div>
+                    <span class="font-black tracking-tighter text-2xl uppercase italic">Kündig.</span>
+                </div>
+                <p class="text-neutral-500 text-sm max-w-sm leading-relaxed mb-8" data-i18n="footer_text">
+                    Der klügste Weg, Verträge zu beenden. Sicher, schnell und absolut privat. Entwickelt für die moderne digitale Welt.
+                </p>
+                <div class="flex gap-4 opacity-50">
+                    <i data-lucide="instagram" class="w-5 h-5 hover:text-white cursor-pointer transition-colors"></i>
+                    <i data-lucide="twitter" class="w-5 h-5 hover:text-white cursor-pointer transition-colors"></i>
+                    <i data-lucide="linkedin" class="w-5 h-5 hover:text-white cursor-pointer transition-colors"></i>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-10">
+                <div class="space-y-6">
+                    <h5 class="text-[9px] font-black uppercase tracking-[0.3em] text-neutral-400" data-i18n="footer_legal">Rechtliches</h5>
+                    <ul class="text-xs font-bold text-neutral-600 space-y-4">
+                        <li><button onclick="openModal('impressum')" class="hover:text-white transition-colors" data-i18n="impressum">Impressum</button></li>
+                        <li><button onclick="openModal('datenschutz')" class="hover:text-white transition-colors" data-i18n="privacy">Datenschutz</button></li>
+                        <li><button class="hover:text-white transition-colors cursor-not-allowed opacity-50">AGB (Coming Soon)</button></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 mt-24 pt-10 border-t border-neutral-900 flex flex-col md:flex-row justify-between items-center text-[10px] font-black uppercase tracking-widest text-neutral-800 gap-4">
+            <span>&copy; 2026 Kündig. Legal Suite. All Rights Reserved.</span>
+            <span class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3 h-3"></i> Hosted in Germany (Client-Side)</span>
+        </div>
+    </footer>
+
+    <!-- MODALS -->
+    <!-- Impressum Modal -->
+    <div id="impressum" class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm no-print">
+        <div class="modal-content bg-white dark:bg-neutral-900 w-full max-w-2xl max-h-[80vh] overflow-y-auto rounded-xl shadow-2xl relative">
+            <button onclick="closeModal('impressum')" class="absolute top-6 right-6 p-2 bg-neutral-100 dark:bg-neutral-800 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors">
+                <i data-lucide="x" class="w-5 h-5 dark:text-white"></i>
+            </button>
+            <div class="p-10 md:p-14">
+                <h2 class="text-3xl font-black mb-8 uppercase italic tracking-tighter" data-i18n="impressum">Impressum</h2>
+                <div class="space-y-6 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed font-light">
+                    <p class="font-bold text-black dark:text-white">Angaben gemäß § 5 TMG</p>
+                    <p>
+                        Kündig. Legal Suite Project<br>
+                        Musterstraße 123<br>
+                        10115 Berlin<br>
+                        Deutschland
+                    </p>
+                    <p class="font-bold text-black dark:text-white pt-4">Kontakt</p>
+                    <p>E-Mail: info@kuendig-beispiel.de</p>
+                    <div class="pt-8 border-t border-neutral-100 dark:border-neutral-800 text-xs text-neutral-400">
+                        Dies ist ein MVP-Projekt zu Demonstrationszwecken.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Datenschutz Modal -->
+    <div id="datenschutz" class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm no-print">
+        <div class="modal-content bg-white dark:bg-neutral-900 w-full max-w-2xl max-h-[80vh] overflow-y-auto rounded-xl shadow-2xl relative">
+            <button onclick="closeModal('datenschutz')" class="absolute top-6 right-6 p-2 bg-neutral-100 dark:bg-neutral-800 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors">
+                <i data-lucide="x" class="w-5 h-5 dark:text-white"></i>
+            </button>
+            <div class="p-10 md:p-14">
+                <h2 class="text-3xl font-black mb-8 uppercase italic tracking-tighter" data-i18n="privacy">Datenschutz</h2>
+                <div class="space-y-6 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed font-light">
+                    <p class="font-bold text-black dark:text-white">Datenschutz & Local Storage</p>
+                    <p>Diese Webseite speichert Ihre Eingaben ausschließlich im "Local Storage" Ihres Browsers, um Datenverlust zu vermeiden. Es findet keine Übertragung an Server statt.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal" class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm no-print">
+        <div class="modal-content bg-white dark:bg-neutral-900 w-full max-w-sm rounded-xl shadow-2xl relative p-8 text-center">
+            <button onclick="closeModal('qrModal')" class="absolute top-4 right-4 p-1 bg-neutral-100 dark:bg-neutral-800 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors">
+                <i data-lucide="x" class="w-4 h-4 dark:text-white"></i>
+            </button>
+            <h3 class="text-xl font-black uppercase tracking-tight mb-2">Auf dem Handy senden</h3>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 mb-6">Scannen Sie den Code, um die E-Mail App auf Ihrem Smartphone zu öffnen.</p>
+            <div class="flex justify-center mb-6">
+                <canvas id="qr-canvas" class="border-4 border-white shadow-lg rounded-lg"></canvas>
+            </div>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">Magic Connect</p>
+        </div>
+    </div>
+    
+    <!-- History/Archive Modal -->
+    <div id="historyModal" class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm no-print">
+        <div class="modal-content bg-white dark:bg-neutral-900 w-full max-w-lg rounded-xl shadow-2xl relative">
+            <button onclick="closeModal('historyModal')" class="absolute top-6 right-6 p-2 bg-neutral-100 dark:bg-neutral-800 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors">
+                <i data-lucide="x" class="w-5 h-5 dark:text-white"></i>
+            </button>
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-black uppercase italic tracking-tighter" data-i18n="archive_title">Gespeicherte Entwürfe</h2>
+                    <button onclick="clearHistory()" class="text-[9px] font-bold text-red-500 uppercase tracking-widest hover:text-red-700" data-i18n="clear_all">Alle löschen</button>
+                </div>
+                <div id="history-list" class="space-y-3 max-h-[50vh] overflow-y-auto pr-2">
+                    <!-- Dynamic content will be injected here -->
+                    <p class="text-sm text-neutral-400 text-center py-4">Noch keine Entwürfe gespeichert.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Constants
+        const STORAGE_KEY = 'kuendig_form_data_v2'; 
+        const HISTORY_KEY = 'kuendig_history_v1';
+        const THEME_KEY = 'kuendig_theme';
+        const BRAND_COLOR_KEY = 'kuendig_brand_color';
+        const LANG_KEY = 'kuendig_lang';
+        
+        // State
+        let currentTone = 'standard';
+        let soundEnabled = false;
+        let watermarkState = 0; // 0: Hidden, 1: Draft, 2: Confidential, 3: Original
+        let currentLang = 'de';
+        // Moved signature variables to top to avoid ReferenceError
+        let isTypedSignatureMode = false;
+        let hasSignature = false;
+        let isDrawing = false;
+
+        // --- TRANSLATIONS DICTIONARY ---
+        const translations = {
+            de: {
+                // UI
+                nav_generator: "Generator",
+                start_btn: "Starten",
+                archive: "Archiv",
+                hero_badge: "Auto-Save & Secure",
+                hero_title_1: "FREIHEIT",
+                hero_title_2: "DURCH",
+                hero_title_3: "PRÄZISION.",
+                hero_subtitle: "Beenden Sie Verträge mit der Souveränität eines Experten. Mit digitaler Unterschrift und automatischer Speicherung.",
+                create_now: "Jetzt Erstellen",
+                input_title: "Eingabe",
+                data_local: "Ihre Daten werden lokal gespeichert.",
+                focus_mode: "Fokus",
+                btn_save: "Speichern",
+                btn_reset: "Reset",
+                section_sender: "Absender (Pflichtfeld)",
+                section_recipient: "Empfänger (Pflichtfeld)",
+                select_provider: "★ Anbieter wählen...",
+                section_details: "Vertragsdetails",
+                tone_standard: "Standard",
+                tone_polite: "Freundlich",
+                tone_firm: "Bestimmt",
+                termination_date_label: "Kündigung zum (Datum)",
+                calc_btn: "Frist-Rechner",
+                calc_start: "Vertragsbeginn",
+                calc_duration: "Laufzeit (Monate)",
+                calc_apply: "Berechnen & Übernehmen",
+                section_signature: "Digitale Unterschrift",
+                sig_type: "Tippen",
+                sig_clear: "Löschen",
+                sig_placeholder_draw: "Hier unterschreiben",
+                electronic_sig: "Elektronische Signatur",
+                sig_hint: "Zeichnen Sie Ihre Unterschrift oder tippen Sie Ihren Namen. Sie wird automatisch eingefügt.",
+                preview_badge: "Live Vorschau (DIN 5008)",
+                btn_copy: "Kopieren",
+                btn_print: "Drucken / PDF",
+                timeline_title: "Zeitstrahl & Frist",
+                timeline_today: "Heute",
+                timeline_sent: "Versand",
+                timeline_end: "Vertragsende",
+                timeline_hint: "Simulierte Darstellung basierend auf Standardfristen.",
+                faq_supertitle: "Häufig gestellte Fragen",
+                faq_title: "Wissenswertes zur Kündigung",
+                faq_1_q: "Ist diese Kündigung rechtsgültig?",
+                faq_1_a: "Ja. Für die meisten Verträge (Mobilfunk, Fitnessstudio, Abos) reicht die Textform gemäß § 126b BGB aus. Das bedeutet, eine Unterschrift ist nicht zwingend erforderlich, aber empfehlenswert.",
+                faq_2_q: "Was bedeutet 'hilfsweise'?",
+                faq_2_a: "Diese juristische Formulierung schützt Sie, falls Sie sich beim Kündigungsdatum verrechnet haben.",
+                faq_3_q: "Werden meine Daten gespeichert?",
+                faq_3_a: "Nein. Wir speichern keine Daten auf unseren Servern. Wir nutzen lediglich den lokalen Speicher Ihres Browsers.",
+                info_1_title: "Rechtssicherheit",
+                info_1_text: "Unsere Vorlagen basieren auf aktuellen BGB-Richtlinien.",
+                info_2_title: "Datenhoheit",
+                info_2_text: "Kein Server, keine Datenbank, kein Tracking.",
+                info_3_title: "Schnelligkeit",
+                info_3_text: "Vom Gedanken zur Kündigung in weniger als 60 Sekunden.",
+                footer_text: "Der klügste Weg, Verträge zu beenden. Sicher, schnell und absolut privat.",
+                footer_legal: "Rechtliches",
+                impressum: "Impressum",
+                privacy: "Datenschutz",
+                privacy_shield: "Privacy Shield Aktiv",
+                click_to_unlock: "Klicken Sie zum Entsperren",
+                unlock: "Entsperren",
+                cookie_text: "Wir nutzen technisch notwendige Cookies (Local Storage), um Ihre Eingaben zwischenzuspeichern.",
+                accept: "Akzeptieren",
+                archive_title: "Gespeicherte Entwürfe",
+                clear_all: "Alle löschen",
+                
+                // Form Options
+                type_general: "Allgemeine Kündigung",
+                type_mobile: "Mobilfunk / Internet",
+                type_streaming: "Streaming",
+                type_energy: "Strom / Gas",
+                type_rent: "Mietvertrag",
+                type_insurance: "Versicherung",
+                type_fitness: "Fitnessstudio",
+                type_work: "Arbeitsverhältnis",
+                chip_move: "Umzug",
+                chip_price: "Preiserhöhung",
+                chip_death: "Sterbefall",
+                chip_insolvency: "Insolvenz",
+                registered_mail: "Als Einschreiben markieren",
+
+                // Placeholders
+                ph_fullname: "Vollständiger Name",
+                ph_street: "Straße, Nr.",
+                ph_city: "PLZ, Ort",
+                ph_company: "Unternehmen / Vertragspartner",
+                ph_contract_id: "Vertrags- oder Kundennummer",
+                ph_reason: "Grund der Kündigung (Optional)",
+                
+                // Document Labels (Preview)
+                doc_header: "RECHTSGÜLTIGER ENTWURF",
+                doc_reason_label: "Begründung:",
+                doc_sig_optional: "Unterschrift (Optional)"
+            },
+            en: {
+                nav_generator: "Generator",
+                start_btn: "Start",
+                archive: "Archive",
+                hero_badge: "Auto-Save & Secure",
+                hero_title_1: "FREEDOM",
+                hero_title_2: "THROUGH",
+                hero_title_3: "PRECISION.",
+                hero_subtitle: "End contracts with the sovereignty of an expert. With digital signature and automatic saving.",
+                create_now: "Create Now",
+                input_title: "Input",
+                data_local: "Your data is stored locally.",
+                focus_mode: "Focus",
+                btn_save: "Save",
+                btn_reset: "Reset",
+                section_sender: "Sender (Required)",
+                section_recipient: "Recipient (Required)",
+                select_provider: "★ Select Provider...",
+                section_details: "Contract Details",
+                tone_standard: "Standard",
+                tone_polite: "Polite",
+                tone_firm: "Firm",
+                termination_date_label: "Termination Date",
+                calc_btn: "Term Calc",
+                calc_start: "Start Date",
+                calc_duration: "Duration (Months)",
+                calc_apply: "Calculate & Apply",
+                section_signature: "Digital Signature",
+                sig_type: "Type",
+                sig_clear: "Clear",
+                sig_placeholder_draw: "Sign Here",
+                electronic_sig: "Electronic Signature",
+                sig_hint: "Draw your signature or type your name. It will be inserted automatically.",
+                preview_badge: "Live Preview (DIN 5008)",
+                btn_copy: "Copy",
+                btn_print: "Print / PDF",
+                timeline_title: "Timeline & Deadline",
+                timeline_today: "Today",
+                timeline_sent: "Sent",
+                timeline_end: "End",
+                timeline_hint: "Simulated view based on standard deadlines.",
+                faq_supertitle: "FAQ",
+                faq_title: "About Termination",
+                faq_1_q: "Is this legally valid?",
+                faq_1_a: "Yes. For most contracts (mobile, gym, subscriptions) text form is sufficient. Signature is recommended but not mandatory for all.",
+                faq_2_q: "What does 'hilfsweise' mean?",
+                faq_2_a: "This legal formulation protects you if you miscalculated the date.",
+                faq_3_q: "Is data stored?",
+                faq_3_a: "No. We do not store data on servers. Only in your browser.",
+                info_1_title: "Legal Certainty",
+                info_1_text: "Templates based on current regulations.",
+                info_2_title: "Data Sovereignty",
+                info_2_text: "No server, no database, no tracking.",
+                info_3_title: "Speed",
+                info_3_text: "From thought to termination in under 60 seconds.",
+                footer_text: "The smartest way to end contracts. Secure, fast, and private.",
+                footer_legal: "Legal",
+                impressum: "Imprint",
+                privacy: "Privacy",
+                privacy_shield: "Privacy Shield Active",
+                click_to_unlock: "Click to unlock",
+                unlock: "Unlock",
+                cookie_text: "We use technical cookies (Local Storage) to save your inputs locally.",
+                accept: "Accept",
+                archive_title: "Saved Drafts",
+                clear_all: "Clear All",
+
+                type_general: "General Termination",
+                type_mobile: "Mobile / Internet",
+                type_streaming: "Streaming",
+                type_energy: "Energy (Gas/Electric)",
+                type_rent: "Rental Agreement",
+                type_insurance: "Insurance",
+                type_fitness: "Gym Membership",
+                type_work: "Employment",
+                chip_move: "Moving",
+                chip_price: "Price Hike",
+                chip_death: "Bereavement",
+                chip_insolvency: "Insolvency",
+                registered_mail: "Mark as Registered Mail",
+
+                ph_fullname: "Full Name",
+                ph_street: "Street, No.",
+                ph_city: "Zip, City",
+                ph_company: "Company / Partner",
+                ph_contract_id: "Contract ID",
+                ph_reason: "Reason (Optional)",
+                
+                doc_header: "LEGAL DRAFT",
+                doc_reason_label: "Reason:",
+                doc_sig_optional: "Signature (Optional)"
+            },
+            ua: {
+                nav_generator: "Генератор",
+                start_btn: "Почати",
+                archive: "Архів",
+                hero_badge: "Автозбереження & Захист",
+                hero_title_1: "СВОБОДА",
+                hero_title_2: "ЧЕРЕЗ",
+                hero_title_3: "ТОЧНІСТЬ.",
+                hero_subtitle: "Розірвання договорів із впевненістю експерта. Цифровий підпис та автозбереження.",
+                create_now: "Створити Зараз",
+                input_title: "Введення",
+                data_local: "Ваші дані зберігаються локально.",
+                focus_mode: "Фокус",
+                btn_save: "Зберегти",
+                btn_reset: "Скинути",
+                section_sender: "Відправник (Обов'язково)",
+                section_recipient: "Отримувач (Обов'язково)",
+                select_provider: "★ Оберіть провайдера...",
+                section_details: "Деталі Договору",
+                tone_standard: "Стандарт",
+                tone_polite: "Ввічливо",
+                tone_firm: "Строго",
+                termination_date_label: "Дата розірвання",
+                calc_btn: "Калькулятор",
+                calc_start: "Початок договору",
+                calc_duration: "Тривалість (міс)",
+                calc_apply: "Розрахувати",
+                section_signature: "Цифровий Підпис",
+                sig_type: "Друкувати",
+                sig_clear: "Очистити",
+                sig_placeholder_draw: "Підпишіть тут",
+                electronic_sig: "Електронний підпис",
+                sig_hint: "Намалюйте підпис або введіть ім'я. Він буде вставлений автоматично.",
+                preview_badge: "Попередній перегляд (DIN 5008)",
+                btn_copy: "Копіювати",
+                btn_print: "Друк / PDF",
+                timeline_title: "Терміни",
+                timeline_today: "Сьогодні",
+                timeline_sent: "Відправка",
+                timeline_end: "Кінець",
+                timeline_hint: "Симуляція на основі стандартних термінів.",
+                faq_supertitle: "Часті питання",
+                faq_title: "Про розірвання",
+                faq_1_q: "Чи це законно?",
+                faq_1_a: "Так. Для більшості договорів (мобільний зв'язок, спортзал) достатньо текстової форми (Textform).",
+                faq_2_q: "Що означає 'hilfsweise'?",
+                faq_2_a: "Це юридичне формулювання захищає вас у випадку помилки з датою.",
+                faq_3_q: "Чи зберігаються дані?",
+                faq_3_a: "Ні. Ми не зберігаємо дані на серверах. Тільки у вашому браузері.",
+                info_1_title: "Юридична чистота",
+                info_1_text: "Шаблони базуються на нормах BGB.",
+                info_2_title: "Приватність",
+                info_2_text: "Жодних серверів, баз даних та стеження.",
+                info_3_title: "Швидкість",
+                info_3_text: "Створення документу менш ніж за 60 секунд.",
+                footer_text: "Найрозумніший спосіб розірвати контракт. Безпечно та приватно.",
+                footer_legal: "Юридичне",
+                impressum: "Імпресум",
+                privacy: "Конфіденційність",
+                privacy_shield: "Екран приватності",
+                click_to_unlock: "Клікніть щоб розблокувати",
+                unlock: "Розблокувати",
+                cookie_text: "Ми використовуємо технічні файли cookie (Local Storage) для локального збереження даних.",
+                accept: "Прийняти",
+                archive_title: "Збережені чернетки",
+                clear_all: "Видалити все",
+
+                type_general: "Загальне розірвання",
+                type_mobile: "Мобільний / Інтернет",
+                type_streaming: "Стрімінг",
+                type_energy: "Електроенергія / Газ",
+                type_rent: "Оренда житла",
+                type_insurance: "Страхування",
+                type_fitness: "Спортзал",
+                type_work: "Робота",
+                chip_move: "Переїзд",
+                chip_price: "Підвищення ціни",
+                chip_death: "Смерть",
+                chip_insolvency: "Банкрутство",
+                registered_mail: "Рекомендований лист",
+
+                ph_fullname: "ПІБ",
+                ph_street: "Вулиця, №",
+                ph_city: "Індекс, Місто",
+                ph_company: "Компанія / Партнер",
+                ph_contract_id: "Номер договору",
+                ph_reason: "Причина (опціонально)",
+
+                doc_header: "ЮРИДИЧНИЙ ПРОЕКТ",
+                doc_reason_label: "Причина:",
+                doc_sig_optional: "Підпис (опціонально)"
+            }
+        };
+
+        // Audio Context for Keyboard Sounds
+        let audioCtx;
+        
+        function initAudio() {
+            if(!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+        }
+
+        // IMPROVED: Synthesize "Mechanical Keyboard" Sound
+        function playClickSound() {
+            if(!soundEnabled || !audioCtx) return;
+            
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+
+            const t = audioCtx.currentTime;
+
+            // 1. The "Click" (High frequency noise/transient)
+            const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.01, audioCtx.sampleRate);
+            const output = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < output.length; i++) {
+                output[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+            const noiseFilter = audioCtx.createBiquadFilter();
+            noiseFilter.type = 'highpass';
+            noiseFilter.frequency.value = 1000;
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(0.15, t); // Reduced volume for balance
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
+            
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(audioCtx.destination);
+            noise.start();
+
+            // 2. The "Thock" (Body of the switch)
+            const osc = audioCtx.createOscillator();
+            const oscGain = audioCtx.createGain();
+            
+            osc.type = 'triangle';
+            // Random pitch variation for realism
+            osc.frequency.setValueAtTime(150 + Math.random() * 30, t); 
+            osc.frequency.exponentialRampToValueAtTime(50, t + 0.1);
+            
+            oscGain.gain.setValueAtTime(0.2, t);
+            oscGain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+            
+            osc.connect(oscGain);
+            oscGain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(t + 0.1);
+        }
+        
+        // Add Sound Listener & Visual Feedback to inputs
+        document.querySelectorAll('input, select, textarea').forEach(el => {
+            el.addEventListener('input', (e) => {
+                playClickSound();
+                
+                // Add bounce animation to the input itself
+                e.target.style.animation = 'none';
+                e.target.offsetHeight; /* trigger reflow */
+                e.target.style.animation = 'type-bounce 0.1s ease-in-out';
+            });
+        });
+
+        // Toggle Sound
+        function toggleSound() {
+            initAudio();
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('sound-btn');
+            if(soundEnabled) {
+                btn.classList.add('text-emerald-500');
+                showToast("Tastatur-Töne an (Mechanical)", "success");
+            } else {
+                btn.classList.remove('text-emerald-500');
+                showToast("Tastatur-Töne aus", "success");
+            }
+        }
+        
+        // Back to Top Button Logic
+        const backToTopBtn = document.getElementById('back-to-top');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        });
+
+        // PROVIDER DATA BASE
+        const PROVIDERS = {
+            'telekom': { name: 'Telekom Deutschland GmbH', addr: 'Landgrabenweg 151', city: '53227 Bonn' },
+            'vodafone': { name: 'Vodafone GmbH', addr: 'Ferdinand-Braun-Platz 1', city: '40549 Düsseldorf' },
+            'o2': { name: 'Telefónica Germany GmbH & Co. OHG', addr: 'Georg-Brauchle-Ring 50', city: '80992 München' },
+            'mcfit': { name: 'RSG Group GmbH (McFit)', addr: 'Tannenberg 4', city: '96132 Schlüsselfeld' },
+            'sky': { name: 'Sky Deutschland', addr: 'Medienallee 26', city: '85774 Unterföhring' },
+            'netflix': { name: 'Netflix International B.V.', addr: 'Karperstraat 8-10', city: '1075 KZ Amsterdam, Niederlande' },
+            'dazn': { name: 'DAZN DACH GmbH', addr: 'Münchener Str. 101 B', city: '85737 Ismaning' },
+            'adac': { name: 'ADAC e.V.', addr: 'Hansastraße 19', city: '80686 München' },
+            'db': { name: 'DB Vertrieb GmbH', addr: 'Abo-Center', city: 'Postfach 800369, 21003 Hamburg' },
+            'vattenfall': { name: 'Vattenfall Europe Sales GmbH', addr: 'Chausseestraße 23', city: '10115 Berlin' },
+            'eon': { name: 'E.ON Energie Deutschland GmbH', addr: 'Arnulfstraße 203', city: '80634 München' }
+        };
+
+        // Reveal Animation Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Dark Mode Logic
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            
+            if(!isTypedSignatureMode) {
+                const ctx = canvas.getContext('2d');
+                ctx.strokeStyle = isDark ? "#fff" : "#000";
+            }
+        }
+        
+        // Focus Mode Logic
+        function toggleFocusMode() {
+            document.body.classList.toggle('focus-mode');
+            const btn = document.querySelector('button[title="Fokus Modus"]');
+            if(document.body.classList.contains('focus-mode')) {
+                btn.classList.add('text-blue-700');
+                showToast("Fokus Modus aktiviert", "success");
+            } else {
+                btn.classList.remove('text-blue-700');
+            }
+        }
+        
+        // Privacy Shield Logic
+        function togglePrivacyMode() {
+            document.body.classList.toggle('privacy-active');
+            const overlay = document.getElementById('privacy-overlay');
+            if(document.body.classList.contains('privacy-active')) {
+                overlay.classList.remove('pointer-events-none', 'opacity-0');
+            } else {
+                overlay.classList.add('pointer-events-none', 'opacity-0');
+            }
+        }
+        
+        // Brand Theme Logic
+        function setThemeColor(color) {
+            document.documentElement.style.setProperty('--brand-color', color);
+            localStorage.setItem(BRAND_COLOR_KEY, color);
+            showToast("Designfarbe geändert", "success");
+        }
+        
+        // Language Logic
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem(LANG_KEY, lang);
+            
+            // Update Text Elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if(translations[lang][key]) {
+                    el.innerText = translations[lang][key];
+                }
+            });
+            
+            // Update Placeholders
+            document.querySelectorAll('[data-placeholder-i18n]').forEach(el => {
+                const key = el.getAttribute('data-placeholder-i18n');
+                if(translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+
+            // Update Dropdown Options (Contract Types)
+            const options = document.getElementById('contractType').options;
+            for (let i = 0; i < options.length; i++) {
+                const key = options[i].getAttribute('data-i18n');
+                if(key && translations[lang][key]) {
+                    options[i].text = translations[lang][key];
+                }
+            }
+            
+            // Update Navbar Display
+            document.getElementById('current-lang').innerText = lang.toUpperCase();
+            
+            updatePreview();
+            updateSmartTips();
+            showToast(`Language: ${lang.toUpperCase()}`, 'success');
+        }
+
+        // Init Theme & Lang
+        if (localStorage.getItem(THEME_KEY) === 'dark' || (!('kuendig_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+        const savedBrandColor = localStorage.getItem(BRAND_COLOR_KEY);
+        if(savedBrandColor) {
+             document.documentElement.style.setProperty('--brand-color', savedBrandColor);
+        }
+        const savedLang = localStorage.getItem(LANG_KEY);
+        if(savedLang) {
+            setLanguage(savedLang);
+        } else {
+            setLanguage('de'); // Default
+        }
+
+        // --- SIGNATURE LOGIC ---
+        const canvas = document.getElementById('signaturePad');
+        const ctx = canvas.getContext('2d');
+        // Removed redeclarations of signature variables here
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            if (canvas.width !== rect.width) {
+                canvas.width = rect.width;
+                canvas.height = 150;
+                const isDark = document.documentElement.classList.contains('dark');
+                ctx.strokeStyle = isDark ? "#fff" : "#000";
+                ctx.lineWidth = 2;
+                ctx.lineCap = "round";
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function startDrawing(e) {
+            isDrawing = true;
+            document.getElementById('sig-placeholder').style.opacity = '0';
+            const isDark = document.documentElement.classList.contains('dark');
+            ctx.strokeStyle = isDark ? "#fff" : "#000";
+            draw(e);
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath();
+            if (hasSignature) updatePreviewSignature();
+            updateProgress();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+            hasSignature = true;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function clearSignature() {
+            if(isTypedSignatureMode) {
+                document.getElementById('typedSignature').value = '';
+                updateTypedSignature();
+            } else {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                document.getElementById('sig-placeholder').style.opacity = '1';
+                hasSignature = false;
+                document.getElementById('p-signature-img').src = '';
+                document.getElementById('p-signature-img').style.opacity = '0';
+            }
+            document.getElementById('sig-text-placeholder').style.opacity = '1';
+            updateProgress();
+        }
+
+        function toggleSignatureMode() {
+            isTypedSignatureMode = !isTypedSignatureMode;
+            const drawContainer = document.getElementById('draw-container');
+            const typeContainer = document.getElementById('type-container');
+            const toggleText = document.getElementById('sig-mode-text');
+            const icon = document.querySelector('[onclick="toggleSignatureMode()"] i');
+
+            if(isTypedSignatureMode) {
+                drawContainer.classList.add('hidden');
+                typeContainer.classList.remove('hidden');
+                toggleText.innerText = translations[currentLang].sig_placeholder_draw || "Zeichnen";
+                icon.setAttribute('data-lucide', 'pen-tool');
+                document.getElementById('p-signature-img').style.opacity = '0';
+                updateTypedSignature();
+            } else {
+                typeContainer.classList.add('hidden');
+                drawContainer.classList.remove('hidden');
+                toggleText.innerText = translations[currentLang].sig_type || "Tippen";
+                icon.setAttribute('data-lucide', 'keyboard');
+                document.getElementById('p-signature-typed').classList.add('hidden');
+                updatePreviewSignature();
+            }
+            lucide.createIcons();
+        }
+
+        function updateTypedSignature() {
+            const val = document.getElementById('typedSignature').value;
+            const previewEl = document.getElementById('p-signature-typed');
+            const placeholder = document.getElementById('sig-text-placeholder');
+
+            if(val.trim() !== '') {
+                previewEl.innerText = val;
+                previewEl.classList.remove('hidden');
+                placeholder.style.opacity = '0';
+            } else {
+                previewEl.classList.add('hidden');
+                placeholder.style.opacity = '1';
+            }
+            updateProgress();
+        }
+
+        function updatePreviewSignature() {
+            if (!hasSignature) return;
+            const dataUrl = canvas.toDataURL();
+            const img = document.getElementById('p-signature-img');
+            img.src = dataUrl;
+            img.style.opacity = '1';
+            document.getElementById('sig-text-placeholder').style.opacity = '0';
+        }
+
+        // --- HELPER FUNCTIONS ---
+        
+        // Voice Input
+        function startDictation(elementId) {
+            if (window.hasOwnProperty('webkitSpeechRecognition')) {
+                const recognition = new webkitSpeechRecognition();
+                const btn = document.querySelector(`button[onclick="startDictation('${elementId}')"] i`);
+                
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = currentLang === 'ua' ? "uk-UA" : (currentLang === 'en' ? "en-US" : "de-DE");
+                
+                recognition.start();
+                
+                // Visual feedback
+                btn.parentElement.classList.add('recording-pulse', 'text-red-500');
+
+                recognition.onresult = function(e) {
+                    document.getElementById(elementId).value = e.results[0][0].transcript;
+                    recognition.stop();
+                    validateField(document.getElementById(elementId));
+                    updatePreview();
+                    showToast("Eingabe erkannt", "success");
+                    btn.parentElement.classList.remove('recording-pulse', 'text-red-500');
+                };
+
+                recognition.onerror = function(e) {
+                    recognition.stop();
+                    btn.parentElement.classList.remove('recording-pulse', 'text-red-500');
+                    showToast("Sprache nicht erkannt", "error");
+                }
+            } else {
+                showToast("Browser unterstützt keine Spracheingabe", "error");
+            }
+        }
+        
+        // Tone Switcher Logic
+        function setTone(tone) {
+            currentTone = tone;
+            ['standard', 'polite', 'firm'].forEach(t => {
+                const btn = document.getElementById(`tone-btn-${t}`);
+                if(t === tone) {
+                    btn.classList.add('bg-white', 'dark:bg-neutral-700', 'shadow-sm', 'text-black', 'dark:text-white');
+                    btn.classList.remove('text-neutral-500', 'hover:bg-white/50');
+                } else {
+                     btn.classList.remove('bg-white', 'dark:bg-neutral-700', 'shadow-sm', 'text-black', 'dark:text-white');
+                     btn.classList.add('text-neutral-500', 'hover:bg-white/50');
+                }
+            });
+            updatePreview();
+            const toneName = translations[currentLang][`tone_${tone}`] || tone;
+            showToast(`${translations[currentLang].tone_standard || 'Tonfall'}: ${toneName}`, 'success');
+        }
+
+        function setReason(text) {
+            document.getElementById('terminationReason').value = text;
+            updatePreview();
+        }
+
+        function toggleCalculator() {
+             const panel = document.getElementById('calculator-panel');
+             panel.classList.toggle('hidden');
+        }
+
+        function calculateDate() {
+            const startStr = document.getElementById('calc-start').value;
+            const duration = parseInt(document.getElementById('calc-duration').value);
+            
+            if(!startStr) {
+                showToast("Bitte Startdatum eingeben", "error");
+                return;
+            }
+
+            const startDate = new Date(startStr);
+            let endDate = new Date(startDate);
+            endDate.setMonth(endDate.getMonth() + duration);
+            endDate.setDate(endDate.getDate() - 1);
+
+            const yyyy = endDate.getFullYear();
+            const mm = String(endDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(endDate.getDate()).padStart(2, '0');
+            
+            document.getElementById('terminationDate').value = `${yyyy}-${mm}-${dd}`;
+            updatePreview();
+            toggleCalculator();
+            showToast("Datum berechnet & übernommen", "success");
+        }
+
+        function applyProviderPreset() {
+            const key = document.getElementById('quickProvider').value;
+            if (key && PROVIDERS[key]) {
+                const p = PROVIDERS[key];
+                const rName = document.getElementById('recipientName');
+                const rAddr = document.getElementById('recipientAddress');
+                const rCity = document.getElementById('recipientCity');
+                
+                [rName, rAddr, rCity].forEach(el => {
+                    el.value = '';
+                    el.classList.add('bg-neutral-100', 'dark:bg-neutral-800');
+                    setTimeout(() => el.classList.remove('bg-neutral-100', 'dark:bg-neutral-800'), 300);
+                });
+
+                rName.value = p.name;
+                rAddr.value = p.addr;
+                rCity.value = p.city;
+                
+                validateField(rName);
+                validateField(rAddr);
+                validateField(rCity);
+                
+                updatePreview();
+                showToast(`Daten für ${p.name} geladen`, 'success');
+            }
+        }
+
+        function setDateHelper(monthsToAdd) {
+            const dateInput = document.getElementById('terminationDate');
+            const now = new Date();
+            let targetDate = new Date(now.getFullYear(), now.getMonth() + monthsToAdd + 1, 0);
+            
+            const yyyy = targetDate.getFullYear();
+            const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(targetDate.getDate()).padStart(2, '0');
+            
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
+            updatePreview();
+        }
+
+        function updateProgress() {
+            const fields = [
+                'senderName', 'senderAddress', 'senderCity', 
+                'recipientName', 'recipientAddress', 'recipientCity',
+                'customerId' 
+            ];
+            
+            let filled = 0;
+            fields.forEach(id => {
+                if(document.getElementById(id).value.trim() !== '') filled++;
+            });
+            
+            if(hasSignature || (isTypedSignatureMode && document.getElementById('typedSignature').value.trim() !== '')) filled++;
+            
+            const pct = (filled / 8) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const badge = document.getElementById('status-badge');
+            if(filled === 8) {
+                badge.classList.remove('bg-neutral-300', 'animate-pulse');
+                badge.classList.add('bg-emerald-500', 'shadow-[0_0_10px_var(--brand-color)]');
+            } else {
+                badge.classList.add('bg-neutral-300');
+                badge.classList.remove('bg-emerald-500', 'shadow-[0_0_10px_var(--brand-color)]');
+            }
+        }
+
+        // --- NEW: WATERMARK LOGIC ---
+        function toggleWatermark() {
+            watermarkState = (watermarkState + 1) % 4;
+            const wm = document.getElementById('watermark');
+            const text = ['', 'ENTWURF', 'VERTRAULICH', 'ORIGINAL'][watermarkState];
+            const color = ['', 'rgba(0,0,0,0.03)', 'rgba(239, 68, 68, 0.05)', 'rgba(16, 185, 129, 0.05)'][watermarkState];
+            
+            if(watermarkState === 0) {
+                wm.classList.add('hidden');
+            } else {
+                wm.innerText = text;
+                wm.style.color = color;
+                wm.classList.remove('hidden');
+            }
+            showToast(`Wasserzeichen: ${text || 'Keines'}`, 'success');
+        }
+
+        // --- NEW: SMART TIPS LOGIC ---
+        function updateSmartTips() {
+            const type = document.getElementById('contractType').value;
+            const tipEl = document.getElementById('smart-tip');
+            const tipText = document.getElementById('smart-tip-text');
+            
+            let tip = "";
+            switch(type) {
+                case 'mobile': tip = "Tipp: Möchten Sie Ihre Rufnummer mitnehmen? Beantragen Sie dies (Portierung) idealerweise 4 Wochen vor Vertragsende."; break;
+                case 'fitness': tip = "Info: Bei Umzug in eine Stadt ohne Studio dieser Kette haben Sie oft ein Sonderkündigungsrecht (BGH-Urteil)."; break;
+                case 'rent': tip = "Wichtig: Mietverträge müssen zwingend handschriftlich unterschrieben im Original (kein Fax/Email) eingehen."; break;
+                case 'work': tip = "Achtung: Kündigungen von Arbeitsverhältnissen bedürfen zwingend der Schriftform (§ 623 BGB) und der Originalunterschrift."; break;
+                default: tip = "";
+            }
+            
+            if(tip && currentLang === 'de') { // Tips currently only available in German
+                tipText.innerText = tip;
+                tipEl.classList.remove('hidden');
+                setTimeout(() => tipEl.classList.remove('opacity-0'), 100);
+            } else {
+                tipEl.classList.add('opacity-0');
+                setTimeout(() => tipEl.classList.add('hidden'), 500);
+            }
+        }
+
+        // --- NEW: BLOCKCHAIN HASH GENERATION ---
+        async function updateHash() {
+            const text = document.getElementById('letter').innerText;
+            const msgBuffer = new TextEncoder().encode(text);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            document.getElementById('doc-hash').innerText = `HASH: ${hashHex.substring(0, 24)}...`;
+        }
+
+        // HISTORY / ARCHIVE LOGIC
+        function getHistory() {
+            return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        }
+
+        function saveToHistory() {
+            const data = {
+                id: Date.now(),
+                sName: document.getElementById('senderName').value,
+                rName: document.getElementById('recipientName').value || 'Unbenannt',
+                type: document.getElementById('contractType').options[document.getElementById('contractType').selectedIndex].text,
+                date: new Date().toLocaleDateString('de-DE'),
+                fullData: {
+                    sName: document.getElementById('senderName').value,
+                    sAddr: document.getElementById('senderAddress').value,
+                    sCity: document.getElementById('senderCity').value,
+                    rName: document.getElementById('recipientName').value,
+                    rAddr: document.getElementById('recipientAddress').value,
+                    rCity: document.getElementById('recipientCity').value,
+                    type: document.getElementById('contractType').value,
+                    custId: document.getElementById('customerId').value,
+                    date: document.getElementById('terminationDate').value,
+                    reason: document.getElementById('terminationReason').value,
+                    isRegistered: document.getElementById('isRegisteredMail').checked,
+                    typedSig: isTypedSignatureMode ? document.getElementById('typedSignature').value : null,
+                    tone: currentTone
+                }
+            };
+            
+            const history = getHistory();
+            history.unshift(data); // Add to top
+            if(history.length > 10) history.pop(); // Keep max 10
+            
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            showToast("In Archiv gespeichert", "success");
+            triggerConfetti();
+        }
+
+        function loadHistoryList() {
+            const history = getHistory();
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+
+            if(history.length === 0) {
+                list.innerHTML = '<p class="text-sm text-neutral-400 text-center py-4">Noch keine Entwürfe gespeichert.</p>';
+                return;
+            }
+
+            history.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-4 bg-neutral-50 dark:bg-neutral-800 rounded-lg hover:border-black dark:hover:border-white border border-transparent transition-all';
+                div.innerHTML = `
+                    <div class="flex-1 cursor-pointer" onclick='loadHistoryItem(${item.id})'>
+                        <h4 class="font-bold text-xs uppercase tracking-wider">${item.rName}</h4>
+                        <p class="text-[10px] text-neutral-500">${item.type} • ${item.date}</p>
+                    </div>
+                    <button onclick='deleteHistoryItem(${item.id})' class="p-2 text-neutral-400 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                `;
+                list.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function loadHistoryItem(id) {
+            const history = getHistory();
+            const item = history.find(i => i.id === id);
+            if(item) {
+                const data = item.fullData;
+                document.getElementById('senderName').value = data.sName || '';
+                document.getElementById('senderAddress').value = data.sAddr || '';
+                document.getElementById('senderCity').value = data.sCity || '';
+                document.getElementById('recipientName').value = data.rName || '';
+                document.getElementById('recipientAddress').value = data.rAddr || '';
+                document.getElementById('recipientCity').value = data.rCity || '';
+                document.getElementById('contractType').value = data.type || 'general';
+                document.getElementById('customerId').value = data.custId || '';
+                document.getElementById('terminationDate').value = data.date || '';
+                document.getElementById('terminationReason').value = data.reason || '';
+                document.getElementById('isRegisteredMail').checked = data.isRegistered || false;
+                
+                if(data.tone) setTone(data.tone);
+                
+                if(data.typedSig) {
+                    if(!isTypedSignatureMode) toggleSignatureMode();
+                    document.getElementById('typedSignature').value = data.typedSig;
+                    updateTypedSignature();
+                }
+
+                updatePreview();
+                closeModal('historyModal');
+                showToast("Entwurf geladen", "success");
+            }
+        }
+
+        function deleteHistoryItem(id) {
+            let history = getHistory();
+            history = history.filter(i => i.id !== id);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+            loadHistoryList();
+        }
+
+        function clearHistory() {
+            if(confirm("Alles löschen?")) {
+                localStorage.removeItem(HISTORY_KEY);
+                loadHistoryList();
+            }
+        }
+
+        // ICS CALENDAR EXPORT
+        function downloadICS() {
+            const rName = document.getElementById('recipientName').value || 'Vertragspartner';
+            const dateVal = document.getElementById('terminationDate').value;
+            
+            if(!dateVal) {
+                showToast("Bitte erst Kündigungsdatum wählen", "error");
+                return;
+            }
+
+            const endDate = new Date(dateVal);
+            const yyyy = endDate.getFullYear();
+            const mm = String(endDate.getMonth() + 1).padStart(2, '0');
+            const dd = String(endDate.getDate()).padStart(2, '0');
+            
+            const dateString = `${yyyy}${mm}${dd}`; // YYYYMMDD
+            
+            const icsContent = 
+`BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kuendig//LegalSuite//DE
+BEGIN:VEVENT
+UID:${Date.now()}@kuendig.app
+DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z
+DTSTART;VALUE=DATE:${dateString}
+DTEND;VALUE=DATE:${dateString}
+SUMMARY:Vertragsende: ${rName}
+DESCRIPTION:Erinnerung: Kündigungstermin für ${rName}. Hardware zurücksenden nicht vergessen!
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Reminder
+END:VALARM
+END:VEVENT
+END:VCALENDAR`;
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', `kuendigung_${rName.replace(/\s/g, '_')}.ics`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Kalenderdatei heruntergeladen", "success");
+        }
+
+        // Local Storage Logic (Auto-Save)
+        function loadSavedData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const data = JSON.parse(saved);
+                document.getElementById('senderName').value = data.sName || '';
+                document.getElementById('senderAddress').value = data.sAddr || '';
+                document.getElementById('senderCity').value = data.sCity || '';
+                document.getElementById('recipientName').value = data.rName || '';
+                document.getElementById('recipientAddress').value = data.rAddr || '';
+                document.getElementById('recipientCity').value = data.rCity || '';
+                document.getElementById('contractType').value = data.type || 'general';
+                document.getElementById('customerId').value = data.custId || '';
+                document.getElementById('terminationDate').value = data.date || '';
+                document.getElementById('terminationReason').value = data.reason || '';
+                document.getElementById('isRegisteredMail').checked = data.isRegistered || false;
+                
+                if(data.tone) setTone(data.tone);
+
+                if(data.typedSig) {
+                    toggleSignatureMode();
+                    document.getElementById('typedSignature').value = data.typedSig;
+                    updateTypedSignature();
+                }
+
+                updatePreview();
+                showToast('Letzter Stand wiederhergestellt', 'success');
+            }
+        }
+
+        function saveData() {
+            const data = {
+                sName: document.getElementById('senderName').value,
+                sAddr: document.getElementById('senderAddress').value,
+                sCity: document.getElementById('senderCity').value,
+                rName: document.getElementById('recipientName').value,
+                rAddr: document.getElementById('recipientAddress').value,
+                rCity: document.getElementById('recipientCity').value,
+                type: document.getElementById('contractType').value,
+                custId: document.getElementById('customerId').value,
+                date: document.getElementById('terminationDate').value,
+                reason: document.getElementById('terminationReason').value,
+                isRegistered: document.getElementById('isRegisteredMail').checked,
+                typedSig: isTypedSignatureMode ? document.getElementById('typedSignature').value : null,
+                tone: currentTone
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function clearData() {
+            if(confirm('Möchten Sie wirklich alle Felder leeren?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                document.querySelectorAll('input').forEach(i => i.value = '');
+                document.getElementById('quickProvider').value = "";
+                document.getElementById('isRegisteredMail').checked = false;
+                
+                if(isTypedSignatureMode) toggleSignatureMode();
+                clearSignature();
+                setTone('standard');
+                
+                updatePreview();
+                showToast('Formular zurückgesetzt', 'success');
+            }
+        }
+
+        // Cookie Banner
+        window.addEventListener('load', () => {
+            if (!localStorage.getItem('cookies_accepted')) {
+                setTimeout(() => {
+                    document.getElementById('cookie-banner').classList.remove('translate-y-full');
+                }, 1000);
+            } else {
+                loadSavedData();
+            }
+            
+            // Set random doc ID
+            document.getElementById('doc-id').innerText = `Digitale ID: #KNDG-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000)}`;
+            // Set init tone ui
+            setTone(currentTone);
+        });
+
+        function acceptCookies() {
+            localStorage.setItem('cookies_accepted', 'true');
+            document.getElementById('cookie-banner').classList.add('translate-y-full');
+            loadSavedData();
+        }
+
+        // Accordion
+        function toggleAccordion(item) {
+            item.classList.toggle('active');
+        }
+
+        // Navbar Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('glass-nav');
+                nav.classList.remove('py-6');
+                nav.classList.add('py-4');
+            } else {
+                nav.classList.remove('glass-nav');
+                nav.classList.add('py-6');
+                nav.classList.remove('py-4');
+            }
+        });
+
+        // Toast Notification
+        function showToast(message, type = 'error') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-black dark:bg-white text-white dark:text-black' : 'bg-red-500 text-white';
+            const icon = type === 'success' ? 'check' : 'alert-circle';
+            
+            toast.className = `flex items-center gap-3 px-6 py-4 rounded-lg shadow-2xl transform transition-all duration-300 translate-y-10 opacity-0 ${bgColor} text-sm font-bold uppercase tracking-wide min-w-[300px]`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Modal
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function openQRModal() {
+            openModal('qrModal');
+            // Generate QR
+            const recipientName = document.getElementById('recipientName').value;
+             const contractType = document.getElementById('contractType').options[document.getElementById('contractType').selectedIndex].text;
+             const customerId = document.getElementById('customerId').value;
+             const reason = document.getElementById('terminationReason').value;
+             
+             const subject = encodeURIComponent(`${contractType} - Kundennummer: ${customerId}`);
+             let body = encodeURIComponent(`Sehr geehrte Damen und Herren,\n\nhiermit kündige ich meinen Vertrag (Kundennummer: ${customerId}) fristgerecht zum nächstmöglichen Termin.`);
+             
+             if(reason) {
+                 body += encodeURIComponent(`\n\nGrund der Kündigung: ${reason}`);
+             }
+             
+             body += encodeURIComponent(`\n\nBitte bestätigen Sie mir den Erhalt dieser Kündigung schriftlich.\n\nMit freundlichen Grüßen,\n${document.getElementById('senderName').value}`);
+             
+             const mailtoLink = `mailto:?subject=${subject}&body=${body}`;
+
+             // Use Qrious
+             new QRious({
+              element: document.getElementById('qr-canvas'),
+              value: mailtoLink,
+              size: 200,
+              level: 'H'
+            });
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+
+        // Validation
+        function validateField(input) {
+            if (input.value.trim() !== "") {
+                input.classList.remove('input-error');
+            }
+            updateProgress();
+        }
+
+        function triggerConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#000000', '#333333', '#666666']
+            });
+        }
+
+        function validateAndPrint() {
+            const requiredFields = [
+                { id: 'senderName', name: 'Ihr Name' },
+                { id: 'senderAddress', name: 'Ihre Adresse' },
+                { id: 'senderCity', name: 'Ihr Wohnort' },
+                { id: 'recipientName', name: 'Empfänger Name' },
+                { id: 'recipientAddress', name: 'Empfänger Adresse' },
+                { id: 'recipientCity', name: 'Empfänger Ort' }
+            ];
+
+            let isValid = true;
+            let firstError = null;
+
+            requiredFields.forEach(field => {
+                const el = document.getElementById(field.id);
+                if (!el.value.trim()) {
+                    el.classList.add('input-error');
+                    isValid = false;
+                    if (!firstError) firstError = el;
+                } else {
+                    el.classList.remove('input-error');
+                }
+            });
+
+            if (!isValid) {
+                showToast('Bitte füllen Sie alle Pflichtfelder aus.', 'error');
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                const formSide = document.querySelector('.lg\\:col-span-5');
+                formSide.classList.add('animate__animated', 'animate__headShake');
+                setTimeout(() => {
+                    formSide.classList.remove('animate__animated', 'animate__headShake');
+                }, 1000);
+            } else {
+                triggerConfetti();
+                showToast('Druckdialog wird geöffnet...', 'success');
+                setTimeout(() => {
+                    window.print();
+                }, 800);
+            }
+        }
+        
+        function sendMail() {
+             const recipientName = document.getElementById('recipientName').value;
+             const contractType = document.getElementById('contractType').options[document.getElementById('contractType').selectedIndex].text;
+             const customerId = document.getElementById('customerId').value;
+             const reason = document.getElementById('terminationReason').value;
+             
+             const subject = encodeURIComponent(`${contractType} - Kundennummer: ${customerId}`);
+             let body = encodeURIComponent(`Sehr geehrte Damen und Herren,\n\nhiermit kündige ich meinen Vertrag (Kundennummer: ${customerId}) fristgerecht zum nächstmöglichen Termin.`);
+             
+             if(reason) {
+                 body += encodeURIComponent(`\n\nGrund der Kündigung: ${reason}`);
+             }
+             
+             body += encodeURIComponent(`\n\nBitte bestätigen Sie mir den Erhalt dieser Kündigung schriftlich.\n\nMit freundlichen Grüßen,\n${document.getElementById('senderName').value}`);
+             
+             window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        }
+
+        // Main Update Logic
+        function updatePreview() {
+            saveData();
+            updateProgress();
+            updateHash(); // Update Hash on change
+
+            const data = {
+                sName: document.getElementById('senderName').value || 'Vorname Nachname',
+                sAddr: document.getElementById('senderAddress').value || 'Straße Nr',
+                sCity: document.getElementById('senderCity').value || 'PLZ Ort',
+                rName: document.getElementById('recipientName').value || 'Empfänger Name',
+                rAddr: document.getElementById('recipientAddress').value || 'Empfänger Straße 1',
+                rCity: document.getElementById('recipientCity').value || '00000 Stadt',
+                custId: document.getElementById('customerId').value || '[Vertragsnummer]',
+                type: document.getElementById('contractType').value,
+                date: document.getElementById('terminationDate').value,
+                reason: document.getElementById('terminationReason').value,
+                isRegistered: document.getElementById('isRegisteredMail').checked
+            };
+
+            const today = new Date().toLocaleDateString('de-DE', {
+                year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            document.getElementById('p-sender-header').innerText = `${data.sName}, ${data.sAddr}, ${data.sCity}`;
+            document.getElementById('p-recipient-name').innerText = data.rName;
+            document.getElementById('p-recipient-address').innerText = data.rAddr;
+            document.getElementById('p-recipient-city').innerText = data.rCity;
+            document.getElementById('p-signature-name').innerText = data.sName;
+            
+            const einschreibenEl = document.getElementById('p-einschreiben-header');
+            const stampEl = document.getElementById('p-stamp');
+            
+            if(data.isRegistered) {
+                einschreibenEl.classList.remove('hidden');
+                stampEl.classList.remove('hidden');
+            } else {
+                einschreibenEl.classList.add('hidden');
+                stampEl.classList.add('hidden');
+            }
+            
+            const cityOnly = data.sCity.split(',')[1] || data.sCity;
+            document.getElementById('p-date-place').innerText = `${cityOnly.trim()}, den ${today}`;
+
+            const subjects = {
+                general: 'Kündigung des Vertragsverhältnisses',
+                mobile: 'Kündigung des Mobilfunkvertrags',
+                streaming: 'Kündigung des Abonnements',
+                energy: 'Kündigung des Liefervertrags (Strom/Gas)',
+                rent: 'Kündigung des Mietverhältnisses',
+                insurance: 'Kündigung der Versicherungspolice',
+                fitness: 'Kündigung der Mitgliedschaft',
+                work: 'Kündigung des Arbeitsverhältnisses'
+            };
+            // Note: Subjects kept in German for legal validity of the output doc
+            document.getElementById('p-subject').innerText = `${subjects[data.type]} - ID: ${data.custId}`;
+
+            const dateStr = data.date 
+                ? `fristgerecht zum ${new Date(data.date).toLocaleDateString('de-DE')}`
+                : 'fristgerecht zum nächstmöglichen Zeitpunkt';
+            
+            // TONE LOGIC
+            let mainText = "";
+            let closingReq = "";
+            let salutation = "Sehr geehrte Damen und Herren,";
+            let closing = "Mit freundlichen Grüßen";
+            
+            if(currentTone === 'polite') {
+                salutation = "Sehr geehrte Damen und Herren,";
+                mainText = `ich möchte hiermit höflichst meinen bestehenden Vertrag mit der Nummer ${data.custId} ${dateStr} beenden. Ich bedanke mich für die bisherige Zusammenarbeit.`;
+                closingReq = "Ich bitte freundlichst um eine kurze schriftliche Bestätigung des Kündigungseingangs und des Beendigungsdatums.";
+                closing = "Mit besten Grüßen";
+            } else if (currentTone === 'firm') {
+                salutation = "Sehr geehrte Damen und Herren,";
+                mainText = `hiermit kündige ich den Vertrag ${data.custId} unwiderruflich und fristgerecht zum ${dateStr}. Hilfsweise kündige ich zum nächstmöglichen Termin. Einer weiteren Kontaktaufnahme zur Rückgewinnung widerspreche ich ausdrücklich.`;
+                closingReq = "Ich erwarte Ihre schriftliche Kündigungsbestätigung unter Angabe des Beendigungszeitpunkts innerhalb der gesetzlichen Frist von 14 Tagen.";
+                closing = "Hochachtungsvoll";
+            } else {
+                // Standard
+                mainText = `hiermit kündige ich den mit Ihnen bestehenden Vertrag unter der oben genannten Vertragsnummer ${dateStr}. <span class="font-bold border-b border-black">Hilfsweise kündige ich zum nächstmöglichen Termin.</span>`;
+                closingReq = "Bitte bestätigen Sie mir den Erhalt dieser Kündigung sowie das Beendigungsdatum schriftlich innerhalb von 14 Tagen.";
+            }
+
+            document.getElementById('p-salutation').innerText = salutation;
+            document.getElementById('p-main-text').innerHTML = mainText;
+            document.getElementById('p-closing-request').innerText = closingReq;
+            document.getElementById('p-closing').innerText = closing;
+            
+            if(data.reason && data.reason.trim() !== '') {
+                document.getElementById('p-reason-block').classList.remove('hidden');
+                document.getElementById('p-reason-text').innerText = data.reason;
+            } else {
+                document.getElementById('p-reason-block').classList.add('hidden');
+            }
+        }
+
+        function copyToClipboard() {
+            const letter = document.getElementById('letter').innerText;
+            const el = document.createElement('textarea');
+            el.value = letter;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            triggerConfetti();
+            showToast('Text erfolgreich kopiert', 'success');
+        }
+
+        // Initialize update to apply saved language
+        if(localStorage.getItem(LANG_KEY)) {
+            setLanguage(localStorage.getItem(LANG_KEY));
+        } else {
+            updatePreview();
+        }
+        updateSmartTips(); // Init tips
+    </script>
+</body>
+</html>
